@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản trị thiệp cưới · Đức Trung &amp; Thảo Nga</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+<style>
+:root {
+  --sage: #2f4538;
+  --sage2: #4b6555;
+  --bg: #edf2eb;
+  --paper: #ffffff;
+  --ink: #243129;
+  --soft: #5c6e63;
+  --line: rgba(47, 69, 56, 0.14);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  padding: 20px 14px 48px;
+}
+.box {
+  max-width: 960px;
+  margin: 0 auto;
+}
+.login-card {
+  max-width: 380px;
+  margin: 12vh auto;
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 28px 24px;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 42px rgba(31, 48, 38, 0.10);
+  text-align: center;
+}
+.login-card h1 {
+  font-family: 'Fraunces', serif;
+  color: var(--sage);
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+.login-card p { font-size: 13px; color: var(--soft); margin-bottom: 18px; }
+input, textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(47, 69, 56, 0.22);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  background: #fbfcf9;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--sage);
+  background: var(--sage);
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn.ghost { background: #fff; color: var(--sage); }
+.btn.sm { padding: 6px 10px; font-size: 12px; }
+.err { color: #b42318; font-size: 12.5px; margin-top: 10px; min-height: 18px; }
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.topbar h1 {
+  font-family: 'Fraunces', serif;
+  color: var(--sage);
+  font-size: 24px;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+.stat small { display: block; font-size: 12px; color: var(--soft); }
+.stat b { display: block; font-family: 'Fraunces', serif; font-size: 28px; color: var(--sage); margin-top: 4px; }
+
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 24px rgba(31, 48, 38, 0.05);
+}
+.card h2 {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  color: var(--sage);
+  margin-bottom: 12px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.row > * { flex: 1; min-width: 160px; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
+.tag {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.tag.yes { background: #e3f2e7; color: #1f5c34; }
+.tag.no { background: #fbeae8; color: #9c2b23; }
+.empty { text-align: center; color: var(--soft); padding: 24px; }
+.link-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-top: 8px;
+  background: #f9fbf8;
+  font-size: 13px;
+}
+.link-item code { word-break: break-all; color: var(--sage2); font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login-card">
+  <h1>Quản trị Thiệp Cưới</h1>
+  <p>Đức Trung &amp; Thảo Nga · 27.12.2026</p>
+  <form id="loginForm">
+    <input id="pw" type="password" placeholder="Nhập mật khẩu quản trị..." autocomplete="current-password" required>
+    <button type="submit" class="btn" style="width:100%;margin-top:12px">Đăng nhập</button>
+    <div class="err" id="loginErr"></div>
+  </form>
+</div>
+
+<div id="appView" class="box" hidden>
+  <div class="topbar">
+    <div>
+      <h1>Đức Trung ♡ Thảo Nga · Admin</h1>
+      <div style="font-size:12.5px;color:var(--soft)">Quản lý xác nhận tham dự (RSVP) &amp; tạo link mời cá nhân hóa</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn ghost" id="exportCsv">Xuất CSV</button>
+      <button class="btn" id="exportXlsx">Xuất Excel</button>
+      <button class="btn ghost" id="logoutBtn">Đăng xuất</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><small>Tổng phản hồi</small><b id="s1">0</b></div>
+    <div class="stat"><small>Sẽ tham dự</small><b id="s2">0</b></div>
+    <div class="stat"><small>Tổng số khách</small><b id="s3">0</b></div>
+    <div class="stat"><small>Không tham dự</small><b id="s4">0</b></div>
+  </div>
+
+  <!-- Personalized invite link generator -->
+  <div class="card">
+    <h2>Tạo link mời cá nhân hóa</h2>
+    <p style="font-size:13px;color:var(--soft);margin-bottom:10px">
+      Nhập tên từng khách mời (mỗi dòng 1 khách). Link tạo ra sẽ tự hiển thị tên khách trên thiệp và trên tiêu đề xem trước Zalo/Messenger.
+    </p>
+    <textarea id="guestInput" rows="3" placeholder="Ví dụ:&#10;Anh Minh&#10;Chị Lan và gia đình&#10;Bạn Huy"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button class="btn" id="genBtn">Tạo danh sách link</button>
+      <button class="btn ghost" id="copyAllBtn" hidden>Copy tất cả link</button>
+    </div>
+    <div id="linkList"></div>
+  </div>
+
+  <!-- RSVP Table -->
+  <div class="card">
+    <h2>Danh sách xác nhận tham dự (RSVP)</h2>
+    <div class="row">
+      <input id="q" type="search" placeholder="Tìm theo tên khách hoặc lời chúc...">
+      <select id="ft" style="max-width:220px">
+        <option value="">Tất cả trạng thái</option>
+        <option value="co">Sẽ tham dự</option>
+        <option value="khong">Không tham dự</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Khách mời</th>
+            <th>Trạng thái</th>
+            <th>Số người</th>
+            <th>Lời chúc</th>
+            <th>Mời theo link</th>
+            <th>Thời gian</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="tb">
+          <tr><td colspan="7" class="empty">Đang tải dữ liệu…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// Ensure no audio ever plays in admin
+document.querySelectorAll('audio, video').forEach(el => { el.pause(); el.muted = true; });
+
+const PASS = 'trungnga2712';
+const COL = 'rsvp_trungnga';
+const BASE_URL = 'https://trungngawedding.khunglongcon.com/';
+const $ = s => document.querySelector(s);
+const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+const fmt = d => d ? d.toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }) : '';
+
+let rows = [], dbApi = null;
+
+function checkAuth() {
+  if (sessionStorage.getItem('tn_adm') === PASS) {
+    $('#loginView').hidden = true;
+    $('#appView').hidden = false;
+    startApp();
+  }
+}
+
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if ($('#pw').value.trim() === PASS) {
+    sessionStorage.setItem('tn_adm', PASS);
+    checkAuth();
+  } else {
+    $('#loginErr').textContent = 'Mật khẩu không đúng, vui lòng thử lại.';
+  }
+});
+
+$('#logoutBtn').addEventListener('click', () => {
+  sessionStorage.removeItem('tn_adm');
+  location.reload();
+});
+
+// Link generator
+let generatedLinks = [];
+$('#genBtn').addEventListener('click', () => {
+  const lines = $('#guestInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  generatedLinks = lines.map(name => ({
+    name,
+    url: BASE_URL + '?to=' + encodeURIComponent(name.replace(/\s+/g, '_'))
+  }));
+  $('#copyAllBtn').hidden = generatedLinks.length === 0;
+  $('#linkList').innerHTML = generatedLinks.map((item, idx) => `
+    <div class="link-item">
+      <div><b>${esc(item.name)}</b><br><code>${esc(item.url)}</code></div>
+      <div style="display:flex;gap:6px;flex-shrink:0">
+        <button class="btn ghost sm" data-cp="${idx}">Copy</button>
+        <a class="btn ghost sm" href="${esc(item.url)}" target="_blank" style="text-decoration:none">Mở</a>
+      </div>
+    </div>
+  `).join('');
+});
+
+$('#linkList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-cp]');
+  if (!btn) return;
+  const item = generatedLinks[+btn.dataset.cp];
+  navigator.clipboard.writeText(item.url).then(() => {
+    btn.textContent = 'Đã copy ✓';
+    setTimeout(() => btn.textContent = 'Copy', 1500);
+  });
+});
+
+$('#copyAllBtn').addEventListener('click', () => {
+  const txt = generatedLinks.map(i => `${i.name}: ${i.url}`).join('\n');
+  navigator.clipboard.writeText(txt).then(() => {
+    $('#copyAllBtn').textContent = 'Đã copy tất cả ✓';
+    setTimeout(() => $('#copyAllBtn').textContent = 'Copy tất cả link', 1500);
+  });
+});
+
+function render() {
+  const q = $('#q').value.trim().toLowerCase();
+  const ft = $('#ft').value;
+  const yes = rows.filter(r => r.attend === 'co');
+  $('#s1').textContent = rows.length;
+  $('#s2').textContent = yes.length;
+  $('#s3').textContent = yes.reduce((a, r) => a + (+r.count || 1), 0);
+  $('#s4').textContent = rows.filter(r => r.attend === 'khong').length;
+
+  const list = rows.filter(r =>
+    (!ft || r.attend === ft) &&
+    (!q || String(r.name || '').toLowerCase().includes(q) || String(r.wish || '').toLowerCase().includes(q))
+  );
+  $('#tb').innerHTML = list.length ? list.map(r => `
+    <tr>
+      <td><b>${esc(r.name)}</b></td>
+      <td><span class="tag ${r.attend === 'co' ? 'yes' : 'no'}">${r.attend === 'co' ? 'Sẽ tham dự' : 'Không tham dự'}</span></td>
+      <td>${r.attend === 'co' ? (+r.count || 1) : '-'}</td>
+      <td>${esc(r.wish || '')}</td>
+      <td>${esc(r.invitedAs || '-')}</td>
+      <td>${fmt(r.t)}</td>
+      <td><button class="btn ghost sm" data-del="${esc(r.id)}">Xoá</button></td>
+    </tr>
+  `).join('') : '<tr><td colspan="7" class="empty">Chưa có xác nhận nào</td></tr>';
+}
+
+$('#q').addEventListener('input', render);
+$('#ft').addEventListener('change', render);
+
+$('#tb').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-del]');
+  if (!btn || !dbApi) return;
+  if (!confirm('Xoá xác nhận này?')) return;
+  try {
+    await dbApi.F.deleteDoc(dbApi.F.doc(dbApi.db, COL, btn.dataset.del));
+  } catch (err) {
+    alert('Không xoá được: ' + err.message);
+  }
+});
+
+function getExportData() {
+  return rows.map((r, i) => ({
+    'STT': i + 1,
+    'Khách mời': r.name || '',
+    'Trạng thái': r.attend === 'co' ? 'Sẽ tham dự' : 'Không tham dự',
+    'Số người': r.attend === 'co' ? (+r.count || 1) : 0,
+    'Lời chúc': r.wish || '',
+    'Mời theo link': r.invitedAs || '',
+    'Thời gian': fmt(r.t)
+  }));
+}
+
+$('#exportCsv').addEventListener('click', () => {
+  const data = getExportData();
+  const cols = ['STT', 'Khách mời', 'Trạng thái', 'Số người', 'Lời chúc', 'Mời theo link', 'Thời gian'];
+  const csv = '\uFEFF' + [cols.join(',')].concat(
+    data.map(row => cols.map(c => '"' + String(row[c]).replace(/"/g, '""') + '"').join(','))
+  ).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'rsvp-duc-trung-thao-nga.csv';
+  a.click();
+});
+
+$('#exportXlsx').addEventListener('click', () => {
+  if (typeof XLSX === 'undefined') { alert('Đang tải thư viện Excel, thử lại sau 1 giây nhé.'); return; }
+  const ws = XLSX.utils.json_to_sheet(getExportData());
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'RSVP');
+  XLSX.writeFile(wb, 'rsvp-duc-trung-thao-nga.xlsx');
+});
+
+async function startApp() {
+  const A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+  const F = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
+  const app = A.initializeApp({
+    apiKey: 'AIzaSyDKojhw5-SFWukGSN_oSjw5vxJngrfIogo',
+    authDomain: 'vo-iu-dino-848d2.firebaseapp.com',
+    projectId: 'vo-iu-dino-848d2'
+  });
+  const db = F.getFirestore(app);
+  dbApi = { F, db };
+  F.onSnapshot(
+    F.query(F.collection(db, COL), F.orderBy('createdAt', 'desc')),
+    snap => {
+      rows = snap.docs.map(d => ({ ...d.data(), id: d.id, t: d.data().createdAt?.toDate?.() }));
+      render();
+    },
+    err => {
+      console.error(err);
+      $('#tb').innerHTML = '<tr><td colspan="7" class="empty">Không tải được dữ liệu: ' + esc(err.message) + '</td></tr>';
+    }
+  );
+}
+
+checkAuth();
+</script>
+</body>
+</html>

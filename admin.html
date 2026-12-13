@@ -164,14 +164,14 @@ body.adm-on{overflow:hidden!important}
 .ck-add{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid #f1e7e3}
 .ck-add input{flex:1;font-size:15px;padding:9px 12px;border:1px solid #eadfda;border-radius:10px;outline:none;font-family:inherit;min-width:0}
 @media(max-width:400px){.qk-tab{font-size:13px;gap:5px}.qk-tab svg{width:15px;height:15px}}
-#qkSide,#admGuestSide,#admSideFilters{display:none!important}
+
 .qk-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(max-width:420px){.qk-sig-grid{gap:8px}}
 .qk-sig-card{background:#fff;border:1px solid #efe3de;border-radius:16px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px}
 .qk-sig-card canvas{width:100%;height:auto;aspect-ratio:300/120;background:#faf3f0;border:1px solid #efe3de;border-radius:10px;display:block}
 .qk-sig-card .nm{font-size:14px;font-weight:600;word-break:break-word;color:#2b2326}
 .qk-sig-card .mt{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;font-size:11.5px;color:#8c7a78}
-</style><style>#admGuestSide,#admSideFilters{display:none!important}</style></head><body>
+</style></head><body>
 <div class="admin-root" id="adminRoot">
   <div class="adm-wrap">
     <div class="adm-gate" id="admGate">
@@ -187,7 +187,7 @@ body.adm-on{overflow:hidden!important}
         <div class="qk-top">
           <div>
             <h1>Quản lý khách mời</h1>
-            <div class="sub">Đức Trung &amp; Thảo Nga · 27.12.2026</div>
+            <div class="sub">Đức Trung &amp; Thảo Nga · Vu Quy 23.12 · Tiệc nhà trai 27.12.2026</div>
           </div>
           <div style="display:flex;gap:8px">
             <button class="qk-round" id="admReload" title="Tải lại">↻</button>
@@ -210,7 +210,7 @@ body.adm-on{overflow:hidden!important}
           <div class="qk-h">Theo trạng thái</div>
           <div class="qk-legend"><span><i style="background:#0e9f6e"></i>Sẽ tham dự</span><span><i style="background:#e5446d"></i>Không tham dự</span><span><i style="background:#d9d2cf"></i>Chưa trả lời</span></div>
           <div class="qk-rows" id="qkRows"></div>
-          <div class="qk-h" style="display:none">Theo bên</div>
+          <div class="qk-h">Theo bên</div>
           <div class="qk-rows" id="qkSide"></div>
         </div>
 
@@ -515,7 +515,7 @@ body.adm-on{overflow:hidden!important}
         h+='<div class="qk-item"><div class="hd"><div class="nm">'+esc(x.guestName)+(x.invitedAs&&x.invitedAs!==x.guestName?'<small>mời: '+esc(x.invitedAs)+'</small>':'')+'</div>'+
            '<span class="qk-tag '+(yes(x)?'yes':'no')+'">'+(yes(x)?'Sẽ đến · '+n(x)+' người':'Không đến')+'</span></div>'+
            
-           '<div class="mt"><span>'+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
+           '<div class="mt"><span>'+sideLb(x)+' · '+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
       });
       document.getElementById('admRsvpBody').innerHTML=h;
     }
@@ -526,7 +526,7 @@ body.adm-on{overflow:hidden!important}
       var h2='';
       wishes.forEach(function(x){
         h2+='<div class="qk-item"><div class="hd"><div class="nm">'+esc(x.guestName)+'</div></div><div class="wish">'+esc(x.wish)+'</div>'+
-            '<div class="mt"><span>'+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
+            '<div class="mt"><span>'+sideLb(x)+' · '+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
       });
       document.getElementById('admWishBody').innerHTML=h2;
     }
@@ -539,7 +539,7 @@ body.adm-on{overflow:hidden!important}
       sigs.forEach(function(x){
         h3+='<div class="qk-sig-card"><canvas width="300" height="120" data-sig="'+esc(x.id)+'"></canvas>'+
             '<div class="nm">'+esc(x.guestName)+'</div>'+
-            '<div class="mt"><span>'+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
+            '<div class="mt"><span>'+sideLb(x)+' · '+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
       });
       h3+='</div>';
       document.getElementById('admSigBody').innerHTML=h3;
@@ -585,8 +585,8 @@ body.adm-on{overflow:hidden!important}
   });
 
   document.getElementById('admCsv').addEventListener('click', function(){
-    var rows=[['Khách','Mời với tên','Tham dự','Số khách','Lời chúc','Thời gian']];
-    ALL.forEach(function(x){ rows.push([x.guestName||'',x.invitedAs||'',x.attend||'',yes(x)?n(x):0,x.wish||'',fmtDate(x.createdAt)]); });
+    var rows=[['Khách','Mời với tên','Bên','Tham dự','Số khách','Lời chúc','Thời gian']];
+    ALL.forEach(function(x){ rows.push([x.guestName||'',x.invitedAs||'',sideLb(x),x.attend||'',yes(x)?n(x):0,x.wish||'',fmtDate(x.createdAt)]); });
     var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
     a.download='khach-moi-duc-trung-thao-nga.csv'; document.body.appendChild(a); a.click(); a.remove();
@@ -594,7 +594,7 @@ body.adm-on{overflow:hidden!important}
 
   /* ===== link mời: tạo + lưu lại danh sách ===== */
   var INV_KEY='tn_invites';
-  function invLoad(){ try{ return JSON.parse(localStorage.getItem(INV_KEY)||'[]'); }catch(e){ return []; } }
+  function invLoad(){ try{ return JSON.parse(localStorage.getItem(INV_KEY)||'[]').map(function(it){ it.side=String(it.link).indexOf('/nhagai')>-1?'gai':'trai'; return it; }); }catch(e){ return []; } }
   function invSave(a){ try{ localStorage.setItem(INV_KEY, JSON.stringify(a)); }catch(e){} }
   function copyText(t, b, label){
     (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ b.textContent='Đã chép ✓'; setTimeout(function(){b.textContent=label;},1500); })
@@ -689,7 +689,7 @@ body.adm-on{overflow:hidden!important}
     button.disabled=true; button.textContent='Đang tạo…'; out.classList.remove('on');
     try{
       var guestSide=document.getElementById('admGuestSide').value;
-      var u=new URL(location.origin+location.pathname); u.pathname='/'; u.searchParams.set('to',name.slice(0,80)); var link=u.href, invitation={name:name.slice(0,80),link:link};
+      var u=new URL(location.origin+location.pathname); u.pathname=guestSide==='gai'?'/nhagai/':'/'; u.searchParams.set('to',name.slice(0,80)); var link=u.href, invitation={name:name.slice(0,80),link:link};
       document.getElementById('admLinkText').textContent=link; out.classList.add('on');
       document.getElementById('admCopyLink').onclick=function(){ copyText(link,this,'Sao chép'); };
       var a=invLoad().filter(function(it){ return it.name!==invitation.name; });

@@ -1,7 +1,8 @@
 export async function onRequest(context) {
   const res = await context.next();
   const url = new URL(context.request.url);
-  if (url.pathname !== '/' && url.pathname !== '/index.html') return res;
+  const gai = /^\/nhagai(\/(index\.html)?)?$/.test(url.pathname);
+  if (!gai && url.pathname !== '/' && url.pathname !== '/index.html') return res;
   const rawTo = url.searchParams.get('to');
   if (!rawTo) return res;
   const ct = res.headers.get('content-type') || '';
@@ -14,8 +15,12 @@ export async function onRequest(context) {
     .replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
   if (!guest) return res;
 
-  const title = `Kính mời ${guest} · Thiệp cưới Đức Trung ♡ Thảo Nga · 27.12.2026`;
-  const desc = `Kính gửi quý gia đình ${guest} · Trân trọng kính mời tới dự bữa tiệc mừng hạnh phúc của Đức Trung &amp; Thảo Nga · 17:30 Chủ nhật 27.12.2026.`;
+  const title = gai
+    ? `Kính mời ${guest} · Lễ Vu Quy Thảo Nga ♡ Đức Trung · 23.12.2026`
+    : `Kính mời ${guest} · Thiệp cưới Đức Trung ♡ Thảo Nga · 27.12.2026`;
+  const desc = gai
+    ? `Kính gửi quý gia đình ${guest} · Trân trọng kính mời tới dự bữa tiệc mừng Lễ Vu Quy của Thảo Nga &amp; Đức Trung · 10:30 Thứ Tư 23.12.2026.`
+    : `Kính gửi quý gia đình ${guest} · Trân trọng kính mời tới dự bữa tiệc mừng hạnh phúc của Đức Trung &amp; Thảo Nga · 17:30 Chủ nhật 27.12.2026.`;
   const ogUrl = `${url.origin}${url.pathname}?to=${encodeURIComponent(rawTo)}`;
 
   let html = await res.text();

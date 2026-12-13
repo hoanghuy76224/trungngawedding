@@ -1,402 +1,987 @@
-<!doctype html>
-<html lang="vi">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quản trị thiệp cưới · Đức Trung &amp; Thảo Nga</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
-<style>
-:root {
-  --sage: #2f4538;
-  --sage2: #4b6555;
-  --bg: #edf2eb;
-  --paper: #ffffff;
-  --ink: #243129;
-  --soft: #5c6e63;
-  --line: rgba(47, 69, 56, 0.14);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: 'Be Vietnam Pro', sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  min-height: 100vh;
-  padding: 20px 14px 48px;
-}
-.box {
-  max-width: 960px;
-  margin: 0 auto;
-}
-.login-card {
-  max-width: 380px;
-  margin: 12vh auto;
-  background: var(--paper);
-  border-radius: 20px;
-  padding: 28px 24px;
-  border: 1px solid var(--line);
-  box-shadow: 0 18px 42px rgba(31, 48, 38, 0.10);
-  text-align: center;
-}
-.login-card h1 {
-  font-family: 'Fraunces', serif;
-  color: var(--sage);
-  font-size: 22px;
-  margin-bottom: 6px;
-}
-.login-card p { font-size: 13px; color: var(--soft); margin-bottom: 18px; }
-input, textarea, select {
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid rgba(47, 69, 56, 0.22);
-  border-radius: 10px;
-  font-family: inherit;
-  font-size: 14px;
-  background: #fbfcf9;
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 10px 16px;
-  border-radius: 10px;
-  border: 1px solid var(--sage);
-  background: var(--sage);
-  color: #fff;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn.ghost { background: #fff; color: var(--sage); }
-.btn.sm { padding: 6px 10px; font-size: 12px; }
-.err { color: #b42318; font-size: 12.5px; margin-top: 10px; min-height: 18px; }
-
-.topbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.topbar h1 {
-  font-family: 'Fraunces', serif;
-  color: var(--sage);
-  font-size: 24px;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-}
-.stat {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 16px;
-}
-.stat small { display: block; font-size: 12px; color: var(--soft); }
-.stat b { display: block; font-family: 'Fraunces', serif; font-size: 28px; color: var(--sage); margin-top: 4px; }
-
-.card {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 8px 24px rgba(31, 48, 38, 0.05);
-}
-.card h2 {
-  font-family: 'Fraunces', serif;
-  font-size: 18px;
-  color: var(--sage);
-  margin-bottom: 12px;
-}
-.row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-.row > * { flex: 1; min-width: 160px; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--soft); }
-.tag {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 11.5px;
-  font-weight: 600;
-}
-.tag.yes { background: #e3f2e7; color: #1f5c34; }
-.tag.no { background: #fbeae8; color: #9c2b23; }
-.empty { text-align: center; color: var(--soft); padding: 24px; }
-.link-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  margin-top: 8px;
-  background: #f9fbf8;
-  font-size: 13px;
-}
-.link-item code { word-break: break-all; color: var(--sage2); font-size: 12px; }
-</style>
-</head>
-<body>
-
-<div id="loginView" class="login-card">
-  <h1>Quản trị Thiệp Cưới</h1>
-  <p>Đức Trung &amp; Thảo Nga · 27.12.2026</p>
-  <form id="loginForm">
-    <input id="pw" type="password" placeholder="Nhập mật khẩu quản trị..." autocomplete="current-password" required>
-    <button type="submit" class="btn" style="width:100%;margin-top:12px">Đăng nhập</button>
-    <div class="err" id="loginErr"></div>
-  </form>
-</div>
-
-<div id="appView" class="box" hidden>
-  <div class="topbar">
-    <div>
-      <h1>Đức Trung ♡ Thảo Nga · Admin</h1>
-      <div style="font-size:12.5px;color:var(--soft)">Quản lý xác nhận tham dự (RSVP) &amp; tạo link mời cá nhân hóa</div>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Quản trị · Đức Trung &amp; Thảo Nga</title><meta property="og:type" content="website"><meta property="og:title" content="Quản trị · Thiệp Cưới Đức Trung &amp; Thảo Nga"><meta property="og:description" content="27.12.2026 · Trang quản trị thiệp cưới"><meta property="og:image" content="https://trungngawedding.khunglongcon.com/og-v2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://trungngawedding.khunglongcon.com/admin"><style>*{box-sizing:border-box}body{margin:0}
+.admin-root{display:none;position:fixed;inset:0;z-index:10001;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f5f0e6;color:#2a2219;font-family:'Open Sans',system-ui,sans-serif;cursor:auto}
+.admin-root.on{display:block}
+body.adm-on{overflow:hidden!important}
+.adm-wrap{max-width:940px;margin:0 auto;padding:24px 16px 80px}
+.adm-gate{max-width:360px;margin:12vh auto;background:#fff;border:1px solid #e2d6c2;border-radius:14px;padding:32px 26px;text-align:center;box-shadow:0 14px 40px rgba(60,40,20,.12)}
+.adm-gate h2{font-size:19px;color:#6b4e24;margin-bottom:6px}
+.adm-gate p{font-size:13px;opacity:.8;margin-bottom:20px}
+.adm-gate input{width:100%;font-size:16px;padding:12px 14px;border:1px solid #e2d6c2;border-radius:9px;outline:none;text-align:center}
+.adm-gate input:focus{border-color:#c9a876;box-shadow:0 0 0 3px rgba(201,168,118,.25)}
+.adm-gate button{width:100%;margin-top:14px;font-size:14px;font-weight:600;color:#fff;background:#6b4e24;border:none;border-radius:9px;padding:13px;cursor:pointer}
+.adm-gate .adm-err{color:#a4473a;font-size:12.5px;margin-top:12px;min-height:16px}
+.adm-back{display:inline-block;margin-top:16px;font-size:12.5px;color:#2a2219;text-decoration:none;opacity:.75}
+.adm-app{display:none}
+.adm-app.on{display:block}
+.adm-top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;margin-bottom:18px}
+.adm-app h1{font-size:22px;color:#6b4e24;font-weight:700}
+.adm-sub{font-size:13px;opacity:.8;margin-top:4px}
+.adm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.adm-btn{font-size:13px;padding:9px 15px;border-radius:8px;border:1px solid #6b4e24;background:transparent;color:#6b4e24;cursor:pointer;text-decoration:none;display:inline-block;font-family:inherit}
+.adm-btn:hover{background:#6b4e24;color:#fff}
+.adm-btn.solid{background:#6b4e24;color:#fff}
+.adm-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.adm-stat{background:#fff;border:1px solid #e2d6c2;border-radius:10px;padding:12px 14px}
+.adm-stat .n{font-size:24px;font-weight:700;color:#6b4e24;line-height:1}
+.adm-stat .l{font-size:11px;opacity:.75;margin-top:5px;text-transform:uppercase;letter-spacing:.04em}
+.adm-stat.hl{background:#6b4e24;border-color:#6b4e24}
+.adm-stat.hl .n,.adm-stat.hl .l{color:#fff;opacity:1}
+.adm-invite{background:#fff;border:1px solid #e2d6c2;border-radius:12px;padding:18px;margin-bottom:22px}
+.adm-invite h3{font-size:15px;color:#6b4e24;margin-bottom:4px}
+.adm-invite p{font-size:12.5px;opacity:.8;margin-bottom:14px}
+.adm-invite-row{display:flex;gap:10px;flex-wrap:wrap}
+.adm-invite-row input{flex:1;min-width:200px;font-size:16px;padding:10px 13px;border:1px solid #e2d6c2;border-radius:8px;outline:none;font-family:inherit}
+.adm-invite-out{margin-top:12px;display:none}
+.adm-invite-out.on{display:block}
+.adm-lk{font-size:13px;background:#faf6ee;border:1px solid #e2d6c2;border-radius:8px;padding:11px 13px;word-break:break-all;color:#6b4e24}
+.adm-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.adm-chip{font-size:12.5px;padding:7px 14px;border-radius:20px;border:1px solid #e2d6c2;background:#fff;cursor:pointer}
+.adm-chip.on{background:#6b4e24;color:#fff;border-color:#6b4e24}
+.adm-card{background:#fff;border:1px solid #e2d6c2;border-radius:12px;overflow:hidden;margin-bottom:22px}
+.adm-hd{padding:14px 18px;border-bottom:1px solid #efe6d6;font-weight:600;color:#6b4e24;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.adm-cnt{font-size:12px;opacity:.7;font-weight:400;color:#2a2219}
+.admin-root table{width:100%;border-collapse:collapse}
+.admin-root th,.admin-root td{text-align:left;padding:11px 14px;font-size:13.5px;border-bottom:1px solid #efe6d6;vertical-align:top}
+.admin-root th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#8a6a3a;background:#faf6ee;font-weight:600}
+.admin-root tr:last-child td{border-bottom:none}
+.adm-tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:12px;white-space:nowrap}
+.adm-tag.yes{background:#e3f2e8;color:#2f7a4a}
+.adm-tag.no{background:#fbe3e6;color:#a4473a}
+.adm-priv{display:inline-block;font-size:10.5px;color:#8a6a3a;background:#f3e9d6;border-radius:10px;padding:1px 7px;margin-left:6px}
+.adm-wishcol{max-width:360px;white-space:pre-wrap;word-break:break-word}
+.adm-del{color:#a4473a;background:none;border:none;cursor:pointer;font-size:12.5px;padding:4px 6px;border-radius:6px;font-family:inherit}
+.adm-del:hover{background:#fbe3e6}
+.adm-empty,.adm-loading{padding:26px;text-align:center;opacity:.75;font-size:13.5px}
+.adm-muted{color:#9a8566;font-size:12px}
+.adm-wishcol{max-width:none}
+.admin-root th.hide-m,.admin-root td.hide-m{display:none}
+.admin-root th,.admin-root td{padding:10px 10px}
+.adm-saved{margin-top:16px;border-top:1px solid #efe6d6;padding-top:12px}
+.adm-saved-hd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8a6a3a;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.adm-saved-item{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px dashed #efe6d6}
+.adm-saved-item:last-child{border-bottom:0}
+.adm-saved-item .nm{flex:1;min-width:0}
+.adm-saved-item .nm b{display:block;font-size:13.5px}
+.adm-saved-item .nm span{display:block;font-size:11.5px;color:#9a8566;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adm-mini{font-size:12px;padding:6px 10px;border-radius:7px;border:1px solid #6b4e24;background:transparent;color:#6b4e24;cursor:pointer;font-family:inherit;white-space:nowrap}
+.adm-mini.x{border-color:#e2c4c0;color:#a4473a}
+.admin-root .adm-tag.maybe{background:#fdf0d5;color:#9a6a12}
+.admin-root .adm-stat:first-child{grid-column:auto}
+</style><style id="admQk">
+.admin-root{background:#fbf6f3!important;color:#2b2326!important;font-family:'Archivo',system-ui,sans-serif}
+.admin-root .adm-gate{border-color:#efe3de;border-radius:18px;box-shadow:0 14px 40px rgba(120,50,70,.10)}
+.admin-root .adm-gate h2{color:#2b2326;font-family:'Fraunces',serif}
+.admin-root .adm-gate button{background:#b23a52;border-radius:12px}
+.admin-root .adm-gate input:focus{border-color:#b23a52;box-shadow:0 0 0 3px rgba(178,58,82,.18)}
+.admin-root .adm-back{color:#8c7a78}
+.qk{max-width:560px;margin:0 auto;padding:18px 14px 70px}
+.qk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:6px 2px 16px}
+.qk-top h1{font-family:'Fraunces',serif;font-weight:600;font-size:27px;line-height:1.15;color:#2b2326}
+.qk-top .sub{font-size:12.5px;color:#8c7a78;margin-top:4px}
+.qk-round{width:42px;height:42px;border-radius:50%;border:1px solid #eadfda;background:#fff;color:#2b2326;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;font-size:17px;flex:none}
+.qk-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f3ebe7;border:1px solid #eadfda;border-radius:16px;padding:6px;margin-bottom:16px}
+.qk-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:11px 6px;border-radius:12px;font-size:14px;color:#6b5b5a;cursor:pointer;border:0;background:none;font-family:inherit;white-space:nowrap}
+.qk-tab svg{width:17px;height:17px;flex:none}
+.qk-tab.on{background:#fff;color:#2b2326;font-weight:600;box-shadow:0 1px 3px rgba(80,40,40,.08)}
+.qk-pane{display:none}.qk-pane.on{display:block}
+.qk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.qk-card{background:#fff;border:1px solid #efe3de;border-radius:16px;padding:16px 16px 14px}
+.qk-card .lb{display:flex;align-items:center;gap:8px;font-size:14px;color:#8a4a58}
+.qk-card .lb svg{width:18px;height:18px;color:#b23a52;flex:none}
+.qk-card .v{margin-top:10px;font-size:34px;font-weight:700;line-height:1;color:#2b2326}
+.qk-card .v small{font-size:15px;font-weight:400;color:#8c7a78;margin-left:6px}
+.qk-h{font-family:'Fraunces',serif;font-size:17px;font-weight:600;margin:4px 2px 8px;color:#2b2326}
+.qk-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:#7a6a69;margin:0 2px 12px}
+.qk-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.qk-rows{background:#fff;border:1px solid #efe3de;border-radius:16px;overflow:hidden;margin-bottom:20px}
+.qk-row{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #f1e7e3;padding:16px 18px;cursor:pointer;font-family:inherit;color:inherit}
+.qk-row:last-child{border-bottom:0}
+.qk-row:active{background:#faf3f0}
+.qk-row .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;font-weight:600}
+.qk-row .t em{font-style:normal;font-weight:400;font-size:15px;color:#4b3f3e}
+.qk-row .d{font-size:12.5px;color:#8c7a78;margin:3px 0 10px}
+.qk-bar{height:9px;border-radius:9px;background:#e9e3e0;overflow:hidden}
+.qk-bar b{display:block;height:100%;border-radius:9px;width:0;transition:width .5s}
+.qk-bar.g b{background:#0e9f6e}.qk-bar.r b{background:#e5446d}.qk-bar.n b{background:#b9aeaa}
+.qk-btn{font-family:inherit;font-size:13.5px;padding:10px 16px;border-radius:12px;border:1px solid #b23a52;background:#fff;color:#b23a52;cursor:pointer;text-decoration:none;display:inline-block}
+.qk-btn.solid{background:#b23a52;color:#fff}
+.qk-btn:disabled{opacity:.6}
+.qk-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 12px}
+.qk-chips{display:flex;gap:8px;flex-wrap:wrap}
+.qk-chip{font-size:13px;padding:8px 14px;border-radius:20px;border:1px solid #eadfda;background:#fff;cursor:pointer;color:#6b5b5a}
+.qk-chip.on{background:#b23a52;border-color:#b23a52;color:#fff}
+.qk-invite{background:#fff;border:1px solid #efe3de;border-radius:16px;padding:16px;margin-bottom:16px}
+.qk-invite h3{font-family:'Fraunces',serif;font-size:16px;margin-bottom:4px}
+.qk-invite p{font-size:12.5px;color:#8c7a78;margin-bottom:12px}
+.qk-invite .row{display:flex;gap:8px;flex-wrap:wrap}
+.qk-invite input{flex:1;min-width:180px;font-size:16px;padding:11px 13px;border:1px solid #eadfda;border-radius:12px;outline:none;font-family:inherit;background:#fffdfc}
+.qk-invite input:focus{border-color:#b23a52}
+.qk-out{display:none;margin-top:12px}.qk-out.on{display:block}
+.qk-lk{font-size:13px;background:#faf3f0;border:1px solid #efe3de;border-radius:12px;padding:11px 13px;word-break:break-all;color:#8a4a58}
+.qk-saved{margin-top:12px;border-top:1px solid #f1e7e3;padding-top:10px}
+.qk-saved-hd{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:#8c7a78;margin-bottom:6px;gap:8px;flex-wrap:wrap}
+.qk-si{display:flex;gap:8px;align-items:center;padding:9px 0;border-bottom:1px dashed #f1e7e3}
+.qk-si:last-child{border-bottom:0}
+.qk-saved .qk-si{flex-wrap:wrap}.qk-saved .qk-si .nm{flex:1 0 60%}
+.qk-si .nm{flex:1;min-width:0}.qk-si .nm b{display:block;font-size:14px}
+.qk-si .nm span{display:block;font-size:11.5px;color:#9a8886;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qk-mini{font-size:12px;padding:6px 10px;border-radius:9px;border:1px solid #b23a52;background:#fff;color:#b23a52;cursor:pointer;font-family:inherit;white-space:nowrap}
+.qk-mini.x{border-color:#ecc7cd;color:#c0364f}
+.qk-tag{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:12px;white-space:nowrap}
+.qk-tag.yes{background:#e1f4ec;color:#0b7a55}.qk-tag.no{background:#fde3ea;color:#c0364f}.qk-tag.nr{background:#eeeae8;color:#7a6a69}
+.qk-item{background:#fff;border:1px solid #efe3de;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.qk-item .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.qk-item .nm{font-size:15.5px;font-weight:600;word-break:break-word}
+.qk-item .nm small{display:block;font-weight:400;font-size:12px;color:#8c7a78;margin-top:2px}
+.qk-item .mt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:12.5px;color:#8c7a78}
+.qk-item .wish{margin-top:8px;font-size:14.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;color:#3b3032}
+.qk-del{color:#c0364f;background:none;border:0;cursor:pointer;font-size:12.5px;padding:4px 8px;border-radius:8px;font-family:inherit}
+.qk-del:active{background:#fde3ea}
+.qk-empty{padding:34px 10px;text-align:center;color:#8c7a78;font-size:13.5px}
+.qk-note{font-size:12px;color:#9a8886;margin:6px 2px 0}
+.gf-f{display:flex;flex-direction:column;gap:10px}
+.gf-f input,.gf-f select,.gf-search{width:100%;font-size:16px;padding:11px 13px;border:1px solid #eadfda;border-radius:12px;outline:none;font-family:inherit;background:#fffdfc;color:#2b2326}
+.gf-f input:focus,.gf-f select:focus,.gf-search:focus{border-color:#b23a52}
+.gf-search{flex:1;min-width:160px}
+.gf-2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gf-f select{padding-right:4px}
+.gf-quick .qk-chip{padding:6px 12px;font-size:12.5px}
+.qk-card .v.money{font-size:24px}
+.gf-amt{font-weight:700;color:#2b2326;white-space:nowrap;font-size:15.5px}
+.gf-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.gf-meta span{font-size:11.5px;padding:2px 9px;border-radius:10px;background:#f6eeeb;color:#7a5a5f}
+.ty-card{background:#fff;border:1px solid #efe3de;border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.ty-card .tx{font-size:14.5px;line-height:1.6;white-space:pre-wrap;color:#3b3032}
+.ty-card .ft{display:flex;justify-content:flex-end;margin-top:10px}
+.ck-g{background:#fff;border:1px solid #efe3de;border-radius:16px;margin-bottom:14px;overflow:hidden}
+.ck-gh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #f1e7e3;font-family:'Fraunces',serif;font-weight:600;font-size:15.5px}
+.ck-gh small{font-family:'Archivo',sans-serif;font-weight:400;font-size:12px;color:#8c7a78}
+.ck-i{display:flex;align-items:flex-start;gap:12px;padding:11px 16px;border-bottom:1px dashed #f1e7e3}
+.ck-i:last-of-type{border-bottom:0}
+.ck-i input[type=checkbox]{width:20px;height:20px;accent-color:#0e9f6e;flex:none;margin-top:1px}
+.ck-i label{flex:1;font-size:14.5px;line-height:1.45;cursor:pointer}
+.ck-i.done label{text-decoration:line-through;color:#a8999a}
+.ck-add{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid #f1e7e3}
+.ck-add input{flex:1;font-size:15px;padding:9px 12px;border:1px solid #eadfda;border-radius:10px;outline:none;font-family:inherit;min-width:0}
+@media(max-width:400px){.qk-tab{font-size:13px;gap:5px}.qk-tab svg{width:15px;height:15px}}
+#qkSide,#admGuestSide,#admSideFilters{display:none!important}
+.qk-sig-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.qk-sig-grid{gap:8px}}
+.qk-sig-card{background:#fff;border:1px solid #efe3de;border-radius:16px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:6px}
+.qk-sig-card canvas{width:100%;height:auto;aspect-ratio:300/120;background:#faf3f0;border:1px solid #efe3de;border-radius:10px;display:block}
+.qk-sig-card .nm{font-size:14px;font-weight:600;word-break:break-word;color:#2b2326}
+.qk-sig-card .mt{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:auto;font-size:11.5px;color:#8c7a78}
+</style><style>#admGuestSide,#admSideFilters{display:none!important}</style></head><body>
+<div class="admin-root" id="adminRoot">
+  <div class="adm-wrap">
+    <div class="adm-gate" id="admGate">
+      <h2>Trang quản trị</h2>
+      <p>Thiệp cưới Đức Trung &amp; Thảo Nga</p>
+      <input type="password" id="admPw" placeholder="Nhập mật khẩu" autocomplete="off">
+      <button id="admPwBtn">Vào</button>
+      <div class="adm-err" id="admPwErr"></div>
+      <a class="adm-back" href="/">← Về thiệp</a>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <button class="btn ghost" id="exportCsv">Xuất CSV</button>
-      <button class="btn" id="exportXlsx">Xuất Excel</button>
-      <button class="btn ghost" id="logoutBtn">Đăng xuất</button>
-    </div>
-  </div>
+    <div class="adm-app" id="admApp">
+      <div class="qk">
+        <div class="qk-top">
+          <div>
+            <h1>Quản lý khách mời</h1>
+            <div class="sub">Đức Trung &amp; Thảo Nga · 27.12.2026</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="qk-round" id="admReload" title="Tải lại">↻</button>
+            <a class="qk-round" href="/" title="Về thiệp">⌂</a>
+          </div>
+        </div>
+        <div class="qk-tabs" id="qkTabs">
+          <button class="qk-tab on" data-t="ov"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M14 17h6M17 14v6"/></svg>Tổng quan</button>
+          <button class="qk-tab" data-t="gs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.9.6 3.1 2.2 3.5 5.2"/></svg>Khách mời</button>
+          <button class="qk-tab" data-t="ws"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4H5.5A1.5 1.5 0 0 1 4 14.5z"/></svg>Lời chúc</button>
+          <button class="qk-tab" data-t="sg" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/><path d="m15 5 4 4"/></svg>Chữ ký</button>
+          <button class="qk-tab" data-t="gf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="12" cy="14.5" r="2"/></svg>Tiền mừng</button>
+          <button class="qk-tab" data-t="ty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Cảm ơn</button>
+          <button class="qk-tab" data-t="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg>Checklist</button>
+<button class="qk-tab" data-t="gd">Hướng dẫn</button>
+        </div>
 
-  <div class="stats">
-    <div class="stat"><small>Tổng phản hồi</small><b id="s1">0</b></div>
-    <div class="stat"><small>Sẽ tham dự</small><b id="s2">0</b></div>
-    <div class="stat"><small>Tổng số khách</small><b id="s3">0</b></div>
-    <div class="stat"><small>Không tham dự</small><b id="s4">0</b></div>
-  </div>
+        <div class="qk-pane on" id="qkOv" data-t="ov">
+          <div class="qk-grid" id="qkStats"></div>
+          <div class="qk-h">Theo trạng thái</div>
+          <div class="qk-legend"><span><i style="background:#0e9f6e"></i>Sẽ tham dự</span><span><i style="background:#e5446d"></i>Không tham dự</span><span><i style="background:#d9d2cf"></i>Chưa trả lời</span></div>
+          <div class="qk-rows" id="qkRows"></div>
+          <div class="qk-h" style="display:none">Theo bên</div>
+          <div class="qk-rows" id="qkSide"></div>
+        </div>
 
-  <!-- Personalized invite link generator -->
-  <div class="card">
-    <h2>Tạo link mời cá nhân hóa</h2>
-    <p style="font-size:13px;color:var(--soft);margin-bottom:10px">
-      Nhập tên từng khách mời (mỗi dòng 1 khách). Link tạo ra sẽ tự hiển thị tên khách trên thiệp và trên tiêu đề xem trước Zalo/Messenger.
-    </p>
-    <textarea id="guestInput" rows="3" placeholder="Ví dụ:&#10;Anh Minh&#10;Chị Lan và gia đình&#10;Bạn Huy"></textarea>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button class="btn" id="genBtn">Tạo danh sách link</button>
-      <button class="btn ghost" id="copyAllBtn" hidden>Copy tất cả link</button>
-    </div>
-    <div id="linkList"></div>
-  </div>
+        <div class="qk-pane" id="qkGs" data-t="gs">
+          <div class="qk-invite">
+            <h3>Tạo link mời có tên khách</h3>
+            <p>Nhập tên khách để tạo link thiệp cá nhân hóa, Danh sách link tạo ra được lưu trên máy này.</p>
+            <div class="row">
+              <input type="text" id="admGuestFor" placeholder="Tên khách (vd: Anh Minh &amp; gia đình)" maxlength="80">
+              <select id="admGuestSide" style="padding:10px 12px;border:1px solid #eadfda;border-radius:12px;background:#fff;font:inherit;color:#2b2326"><option value="gai">Khách nhà gái</option><option value="trai">Khách nhà trai</option></select>
+              <button class="qk-btn solid" id="admMkLink">Tạo link</button>
+            </div>
+            <div class="row" style="margin-top:8px;align-items:center">
+              <select id="invXh" aria-label="Xưng hô" style="padding:10px 12px;border:1px solid #eadfda;border-radius:12px;background:#fff;font:inherit;font-size:16px;color:#2b2326"></select>
+              <select id="invVoice" aria-label="Giọng lời mời" style="padding:10px 12px;border:1px solid #eadfda;border-radius:12px;background:#fff;font:inherit;font-size:16px;color:#2b2326"><option value="than">Thân mật</option><option value="le">Lễ phép</option><option value="trang">Trang trọng</option></select>
+              <label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="invPlus" style="flex:none;min-width:0;width:18px;height:18px"> Mời cả vợ/chồng</label>
+            </div>
+            <details style="margin-top:10px;font-size:13px">
+              <summary style="cursor:pointer;color:#b23a52">Sửa mẫu lời mời (theo giọng đang chọn)</summary>
+              <div class="qk-note" style="margin:6px 0">Giữ nguyên các chữ trong ngoặc vuông: [tên] [khách] [mình] [cả nhà] [link]. Sửa xong tự lưu trên máy này.</div>
+              <textarea id="invTpl" rows="12" style="width:100%;padding:10px 12px;border:1px solid #eadfda;border-radius:12px;background:#fff;font:inherit;font-size:16px;color:#2b2326"></textarea>
+              <button type="button" class="qk-mini" id="invTplReset">Về mẫu gốc</button>
+            </details>
+            <div class="qk-out" id="admMsgOut">
+              <textarea id="admMsgText" rows="14" style="width:100%;padding:10px 12px;border:1px solid #eadfda;border-radius:12px;background:#fff;font:inherit;font-size:16px;color:#2b2326"></textarea>
+              <button type="button" class="qk-btn solid" id="admCopyMsg" style="margin-top:8px">Chép lời mời</button>
+            </div>
+            <div class="qk-out" id="admLinkOut">
+              <div class="qk-lk" id="admLinkText"></div>
+              <button class="qk-btn" id="admCopyLink" style="margin-top:8px">Chép riêng link</button>
+            </div>
+            <div class="qk-saved" id="admSaved"></div>
+          </div>
+          <div class="qk-tools">
+            <div class="qk-chips" id="admFilters">
+              <div class="qk-chip on" data-f="all">Tất cả</div>
+              <div class="qk-chip" data-f="yes">Sẽ đến</div>
+              <div class="qk-chip" data-f="no">Không đến</div>
+            </div>
+            <div class="qk-chips" id="admSideFilters">
+              <div class="qk-chip on" data-s="">Cả hai nhà</div>
+              <div class="qk-chip" data-s="gai">Nhà gái</div>
+              <div class="qk-chip" data-s="trai">Nhà trai</div>
+            </div>
+            <button class="qk-btn solid" id="admCsv">Xuất CSV</button>
+          </div>
+          <div class="qk-note" id="admRsvpCnt" style="margin-bottom:10px"></div>
+          <div id="admRsvpBody"><div class="qk-empty">Đang tải…</div></div>
+        </div>
 
-  <!-- RSVP Table -->
-  <div class="card">
-    <h2>Danh sách xác nhận tham dự (RSVP)</h2>
-    <div class="row">
-      <input id="q" type="search" placeholder="Tìm theo tên khách hoặc lời chúc...">
-      <select id="ft" style="max-width:220px">
-        <option value="">Tất cả trạng thái</option>
-        <option value="co">Sẽ tham dự</option>
-        <option value="khong">Không tham dự</option>
-      </select>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Khách mời</th>
-            <th>Trạng thái</th>
-            <th>Số người</th>
-            <th>Lời chúc</th>
-            <th>Mời theo link</th>
-            <th>Thời gian</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody id="tb">
-          <tr><td colspan="7" class="empty">Đang tải dữ liệu…</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
+        <div class="qk-pane" id="qkWs" data-t="ws">
+          <div class="qk-note" id="admWishCnt" style="margin-bottom:10px"></div>
+          <div id="admWishBody"><div class="qk-empty">Đang tải…</div></div>
+        </div>
+        <div class="qk-pane" id="qkSg" data-t="sg">
+          <div class="qk-note" id="admSigCnt" style="margin-bottom:10px"></div>
+          <div id="admSigBody"><div class="qk-empty">Đang tải…</div></div>
+        </div>
+        <div class="qk-pane" id="qkGd" data-t="gd"><div class="qk-invite"><h3>Tổng quan</h3><p>Xem số khách sẽ đến, không đến. Bấm ↻ để tải hồi âm mới.</p></div><div class="qk-invite"><h3>Khách mời</h3><p>Chọn xưng hô và giọng lời mời, tick nếu mời cả vợ chồng, nhập tên khách kèm cách gọi (vd Anh Huy) rồi bấm Tạo link. Xem lại lời mời rồi bấm Chép lời mời để dán qua Zalo, Messenger. Muốn đổi câu chữ thì mở Sửa mẫu lời mời. Khách đã chép sẽ có dấu ✓. Lọc danh sách và Xuất CSV ở bên dưới.</p></div><div class="qk-invite"><h3>Lời chúc</h3><p>Đọc lời nhắn khách gửi từ thiệp.</p></div><div class="qk-invite"><h3>Tiền mừng</h3><p>Mật khẩu sổ ban đầu là 2712, nên đổi ngay trong mục Đổi mật khẩu sổ. Nhập tên, số tiền rồi bấm Lưu.</p></div><div class="qk-invite"><h3>Cảm ơn</h3><p>Chọn mẫu lời cảm ơn, sửa theo ý rồi sao chép để đăng hoặc nhắn.</p></div><div class="qk-invite"><h3>Checklist</h3><p>Đánh dấu việc đã chuẩn bị trước ngày cưới.</p></div></div>
+<div class="qk-pane" id="qkGf" data-t="gf">
+          <div class="qk-invite" id="gfLock">
+            <h3>Sổ tiền mừng</h3>
+            <p>Sổ này có mật khẩu riêng, khác mật khẩu trang quản trị. Dữ liệu chỉ mở được khi nhập đúng mật khẩu sổ.</p>
+            <div class="row">
+              <input type="password" id="gfPw" placeholder="Mật khẩu sổ tiền mừng" autocomplete="off">
+              <button class="qk-btn solid" id="gfPwBtn">Mở sổ</button>
+            </div>
+            <div class="qk-note" id="gfPwErr" style="color:#c0364f"></div>
+          </div>
+          <div id="gfApp" style="display:none">
+            <div class="qk-grid" id="gfStats"></div>
+            <div class="qk-invite" id="gfForm">
+              <h3 id="gfFormTitle">Ghi phong bì</h3>
+              <p>Gõ số tiền theo nghìn cũng được, vd 500 là 500.000đ.</p>
+              <div class="gf-f">
+                <input type="text" id="gfName" list="gfNames" placeholder="Tên khách (vd: Cô Hoa, bạn Minh)" maxlength="80">
+                <datalist id="gfNames"></datalist>
+                <input type="text" id="gfAmt" inputmode="numeric" placeholder="Số tiền">
+                <div class="qk-chips gf-quick" id="gfQuick"><span class="qk-chip" data-v="200000">200k</span><span class="qk-chip" data-v="300000">300k</span><span class="qk-chip" data-v="500000">500k</span><span class="qk-chip" data-v="1000000">1 triệu</span><span class="qk-chip" data-v="2000000">2 triệu</span></div>
+                <div class="gf-2">
+                  <select id="gfSide"><option>Nhà gái</option><option>Nhà trai</option><option>Bạn chung</option></select>
+                  <select id="gfGroup"><option>Họ hàng</option><option>Bạn bè</option><option>Đồng nghiệp</option><option>Hàng xóm</option><option>Bạn của bố mẹ</option><option>Khác</option></select>
+                </div>
+                <div class="gf-2">
+                  <select id="gfMethod"><option>Tiền mặt</option><option>Chuyển khoản</option><option>Vàng / quà</option></select>
+                  <input type="text" id="gfNote" placeholder="Ghi chú (tuỳ chọn)" maxlength="120">
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="qk-btn solid" id="gfSave">Lưu</button>
+                  <button class="qk-btn" id="gfCancel" style="display:none">Huỷ sửa</button>
+                </div>
+              </div>
+            </div>
+            <div class="qk-h">Theo nhóm</div>
+            <div class="qk-rows" id="gfRows"></div>
+            <div class="qk-tools">
+              <input type="search" id="gfSearch" class="gf-search" placeholder="Tìm tên…">
+              <button class="qk-btn solid" id="gfCsv">Xuất Excel (CSV)</button>
+            </div>
+            <div class="qk-chips" id="gfSideF" style="margin:0 2px 12px"><span class="qk-chip on" data-f="">Tất cả</span><span class="qk-chip" data-f="Nhà gái">Nhà gái</span><span class="qk-chip" data-f="Nhà trai">Nhà trai</span><span class="qk-chip" data-f="Bạn chung">Bạn chung</span></div>
+            <div class="qk-note" id="gfCnt" style="margin-bottom:10px"></div>
+            <div id="gfList"></div>
+            <div class="qk-invite" style="margin-top:16px">
+              <h3>Đổi mật khẩu sổ</h3>
+              <p>Đổi xong thì máy nào cũng phải nhập mật khẩu mới, mật khẩu cũ hết dùng được. Dữ liệu được chuyển sang nguyên vẹn.</p>
+              <div class="gf-f">
+                <input type="password" id="gfOld" placeholder="Mật khẩu hiện tại" autocomplete="off">
+                <input type="password" id="gfNew" placeholder="Mật khẩu mới (ít nhất 6 ký tự)" autocomplete="new-password">
+                <input type="password" id="gfNew2" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
+                <div><button class="qk-btn solid" id="gfChg">Đổi mật khẩu</button></div>
+                <div class="qk-note" id="gfChgMsg"></div>
+              </div>
+            </div>
+            <div class="qk-note"><a href="/" id="gfLockBtn" style="color:#b23a52">Khoá sổ trên máy này</a></div>
+          </div>
+        </div>
 
-<script>
-// Ensure no audio ever plays in admin
-document.querySelectorAll('audio, video').forEach(el => { el.pause(); el.muted = true; });
+        <div class="qk-pane" id="qkTy" data-t="ty">
+          <div class="qk-h">Status cảm ơn đăng Facebook</div>
+          <div class="qk-note" style="margin-bottom:10px">Bấm Chép rồi dán lên Facebook, sửa thêm vài chữ cho đúng giọng mình.</div>
+          <div class="qk-chips" id="tyTone" style="margin:0 2px 12px"></div>
+          <div id="tyFb"></div>
+          <div class="qk-h" style="margin-top:18px">Tin nhắn cảm ơn riêng từng khách (Zalo, Messenger)</div>
+          <div class="qk-note" style="margin-bottom:8px">Chọn xưng hô cho đúng vai vế, rồi gõ cách gọi khách.</div>
+          <div class="qk-chips" id="tyRole" style="margin:0 2px 12px"></div>
+          <div class="qk-invite">
+            <div class="row">
+              <input type="text" id="tyGuest" list="tyGuests" placeholder="Cách gọi khách" maxlength="80">
+              <datalist id="tyGuests"></datalist>
+            </div>
+            <div class="qk-note">Gõ đúng cách gọi trong tin nhắn, vd cô Hoa, anh Minh, Tuấn. Mẫu 1 cho khách đã đến dự, mẫu 2 cho khách gửi quà mà không đến được.</div>
+          </div>
+          <div id="tyMsg"></div>
+        </div>
 
-const PASS = 'trungnga2712';
-const COL = 'rsvp_trungnga';
-const BASE_URL = 'https://trungngawedding.khunglongcon.com/';
-const $ = s => document.querySelector(s);
-const esc = s => String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-const fmt = d => d ? d.toLocaleString('vi-VN', { hour:'2-digit', minute:'2-digit', day:'2-digit', month:'2-digit', year:'numeric' }) : '';
+        <div class="qk-pane" id="qkCk" data-t="ck">
+          <div class="qk-grid" id="ckStats"></div>
+          <div class="qk-bar g" style="margin:0 2px 18px"><b id="ckBar"></b></div>
+          <div id="ckList"><div class="qk-empty">Đang tải…</div></div>
+          <div class="qk-note" id="ckSync"></div>
+        </div>
 
-let rows = [], dbApi = null;
-
-function checkAuth() {
-  if (sessionStorage.getItem('tn_adm') === PASS) {
-    $('#loginView').hidden = true;
-    $('#appView').hidden = false;
-    startApp();
-  }
-}
-
-$('#loginForm').addEventListener('submit', e => {
-  e.preventDefault();
-  if ($('#pw').value.trim() === PASS) {
-    sessionStorage.setItem('tn_adm', PASS);
-    checkAuth();
-  } else {
-    $('#loginErr').textContent = 'Mật khẩu không đúng, vui lòng thử lại.';
-  }
-});
-
-$('#logoutBtn').addEventListener('click', () => {
-  sessionStorage.removeItem('tn_adm');
-  location.reload();
-});
-
-// Link generator
-let generatedLinks = [];
-$('#genBtn').addEventListener('click', () => {
-  const lines = $('#guestInput').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  generatedLinks = lines.map(name => ({
-    name,
-    url: BASE_URL + '?to=' + encodeURIComponent(name.replace(/\s+/g, '_'))
-  }));
-  $('#copyAllBtn').hidden = generatedLinks.length === 0;
-  $('#linkList').innerHTML = generatedLinks.map((item, idx) => `
-    <div class="link-item">
-      <div><b>${esc(item.name)}</b><br><code>${esc(item.url)}</code></div>
-      <div style="display:flex;gap:6px;flex-shrink:0">
-        <button class="btn ghost sm" data-cp="${idx}">Copy</button>
-        <a class="btn ghost sm" href="${esc(item.url)}" target="_blank" style="text-decoration:none">Mở</a>
+        <div class="qk-note">Xoá một mục là xoá vĩnh viễn khỏi cơ sở dữ liệu, không khôi phục được.</div>
       </div>
     </div>
-  `).join('');
-});
+  </div>
+</div>
 
-$('#linkList').addEventListener('click', e => {
-  const btn = e.target.closest('[data-cp]');
-  if (!btn) return;
-  const item = generatedLinks[+btn.dataset.cp];
-  navigator.clipboard.writeText(item.url).then(() => {
-    btn.textContent = 'Đã copy ✓';
-    setTimeout(() => btn.textContent = 'Copy', 1500);
-  });
-});
-
-$('#copyAllBtn').addEventListener('click', () => {
-  const txt = generatedLinks.map(i => `${i.name}: ${i.url}`).join('\n');
-  navigator.clipboard.writeText(txt).then(() => {
-    $('#copyAllBtn').textContent = 'Đã copy tất cả ✓';
-    setTimeout(() => $('#copyAllBtn').textContent = 'Copy tất cả link', 1500);
-  });
-});
-
-function render() {
-  const q = $('#q').value.trim().toLowerCase();
-  const ft = $('#ft').value;
-  const yes = rows.filter(r => r.attend === 'co');
-  $('#s1').textContent = rows.length;
-  $('#s2').textContent = yes.length;
-  $('#s3').textContent = yes.reduce((a, r) => a + (+r.count || 1), 0);
-  $('#s4').textContent = rows.filter(r => r.attend === 'khong').length;
-
-  const list = rows.filter(r =>
-    (!ft || r.attend === ft) &&
-    (!q || String(r.name || '').toLowerCase().includes(q) || String(r.wish || '').toLowerCase().includes(q))
-  );
-  $('#tb').innerHTML = list.length ? list.map(r => `
-    <tr>
-      <td><b>${esc(r.name)}</b></td>
-      <td><span class="tag ${r.attend === 'co' ? 'yes' : 'no'}">${r.attend === 'co' ? 'Sẽ tham dự' : 'Không tham dự'}</span></td>
-      <td>${r.attend === 'co' ? (+r.count || 1) : '-'}</td>
-      <td>${esc(r.wish || '')}</td>
-      <td>${esc(r.invitedAs || '-')}</td>
-      <td>${fmt(r.t)}</td>
-      <td><button class="btn ghost sm" data-del="${esc(r.id)}">Xoá</button></td>
-    </tr>
-  `).join('') : '<tr><td colspan="7" class="empty">Chưa có xác nhận nào</td></tr>';
-}
-
-$('#q').addEventListener('input', render);
-$('#ft').addEventListener('change', render);
-
-$('#tb').addEventListener('click', async e => {
-  const btn = e.target.closest('[data-del]');
-  if (!btn || !dbApi) return;
-  if (!confirm('Xoá xác nhận này?')) return;
-  try {
-    await dbApi.F.deleteDoc(dbApi.F.doc(dbApi.db, COL, btn.dataset.del));
-  } catch (err) {
-    alert('Không xoá được: ' + err.message);
-  }
-});
-
-function getExportData() {
-  return rows.map((r, i) => ({
-    'STT': i + 1,
-    'Khách mời': r.name || '',
-    'Trạng thái': r.attend === 'co' ? 'Sẽ tham dự' : 'Không tham dự',
-    'Số người': r.attend === 'co' ? (+r.count || 1) : 0,
-    'Lời chúc': r.wish || '',
-    'Mời theo link': r.invitedAs || '',
-    'Thời gian': fmt(r.t)
-  }));
-}
-
-$('#exportCsv').addEventListener('click', () => {
-  const data = getExportData();
-  const cols = ['STT', 'Khách mời', 'Trạng thái', 'Số người', 'Lời chúc', 'Mời theo link', 'Thời gian'];
-  const csv = '\uFEFF' + [cols.join(',')].concat(
-    data.map(row => cols.map(c => '"' + String(row[c]).replace(/"/g, '""') + '"').join(','))
-  ).join('\r\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'rsvp-duc-trung-thao-nga.csv';
-  a.click();
-});
-
-$('#exportXlsx').addEventListener('click', () => {
-  if (typeof XLSX === 'undefined') { alert('Đang tải thư viện Excel, thử lại sau 1 giây nhé.'); return; }
-  const ws = XLSX.utils.json_to_sheet(getExportData());
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'RSVP');
-  XLSX.writeFile(wb, 'rsvp-duc-trung-thao-nga.xlsx');
-});
-
-async function startApp() {
-  const A = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
-  const F = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
-  const app = A.initializeApp({
-    apiKey: 'AIzaSyDKojhw5-SFWukGSN_oSjw5vxJngrfIogo',
-    authDomain: 'vo-iu-dino-848d2.firebaseapp.com',
-    projectId: 'vo-iu-dino-848d2'
-  });
-  const db = F.getFirestore(app);
-  dbApi = { F, db };
-  F.onSnapshot(
-    F.query(F.collection(db, COL), F.orderBy('createdAt', 'desc')),
-    snap => {
-      rows = snap.docs.map(d => ({ ...d.data(), id: d.id, t: d.data().createdAt?.toDate?.() }));
-      render();
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, query, orderBy, serverTimestamp, setDoc, getDoc, updateDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  const firebaseConfig = {
+    apiKey: "AIzaSyDKojhw5-SFWukGSN_oSjw5vxJngrfIogo",
+    authDomain: "vo-iu-dino-848d2.firebaseapp.com",
+    projectId: "vo-iu-dino-848d2",
+    storageBucket: "vo-iu-dino-848d2.firebasestorage.app",
+    messagingSenderId: "879023470388",
+    appId: "1:879023470388:web:ecc9128f6f280b26249761"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const COL = "rsvp_trungnga";
+  window.WeddingDB = {
+    async submit(d){
+      const data = { guestName: String(d.guestName||"").slice(0,80), createdAt: serverTimestamp() };
+      if(d.attend!==undefined){ data.attend=d.attend; data.numGuest=d.numGuest||0; }
+      if(d.wish!==undefined){ data.wish=String(d.wish).slice(0,600); data.isPublic=!!d.isPublic; }
+      if(d.sign!==undefined){ data.sign=d.sign; }
+      return addDoc(collection(db, COL), data);
     },
-    err => {
-      console.error(err);
-      $('#tb').innerHTML = '<tr><td colspan="7" class="empty">Không tải được dữ liệu: ' + esc(err.message) + '</td></tr>';
+    async loadAll(){
+      const snap = await getDocs(query(collection(db, COL), orderBy("createdAt","desc")));
+      const out = []; snap.forEach(x => { const d=x.data(); out.push({ ...d, id:x.id, guestName:d.name||'', attend:d.attend==='co'?'Có tham dự':d.attend==='khong'?'Không tham dự':d.attend, numGuest:(+d.count||0)+(+d.kids||0), wish:d.wish||'' }); }); return out;
+    },
+    async remove(id){ return deleteDoc(doc(db, COL, id)); },
+    /* sổ tiền mừng: lưu dưới khoá bí mật suy ra từ mật khẩu sổ, không ai liệt kê được nếu không biết mật khẩu */
+    gift: {
+      col(key){ return collection(db, "giftbook_trungnga", key, "entries"); },
+      async list(key){ const snap = await getDocs(this.col(key)); const out=[]; snap.forEach(x=>out.push({id:x.id, ...x.data()})); return out; },
+      async add(key, d){ return addDoc(this.col(key), Object.assign({}, d, {createdAt: serverTimestamp()})); },
+      async update(key, id, d){ return updateDoc(doc(db, "giftbook_trungnga", key, "entries", id), d); },
+      async remove(key, id){ return deleteDoc(doc(db, "giftbook_trungnga", key, "entries", id)); },
+      async put(key, id, d){ return setDoc(doc(db, "giftbook_trungnga", key, "entries", id), d); },
+      async exists(key){ return (await getDoc(doc(db, "giftbook_trungnga", key))).exists(); },
+      async mark(key){ return setDoc(doc(db, "giftbook_trungnga", key), {createdAt: serverTimestamp()}); },
+      async unmark(key){ return deleteDoc(doc(db, "giftbook_trungnga", key)); },
+      async changed(){ return (await getDoc(doc(db, "giftbook_trungnga_meta", "state"))).exists(); },
+      async setChanged(){ return setDoc(doc(db, "giftbook_trungnga_meta", "state"), {changed: true, at: serverTimestamp()}); }
+    },
+    checklist: {
+      async load(){ const s = await getDoc(doc(db, "checklist_trungnga", "main")); return s.exists() ? s.data() : null; },
+      async save(d){ return setDoc(doc(db, "checklist_trungnga", "main"), Object.assign({}, d, {updatedAt: serverTimestamp()})); }
     }
-  );
-}
 
-checkAuth();
+  };
+  window.dispatchEvent(new Event("weddingdb-ready"));
 </script>
-</body>
-</html>
+<script>
+(function(){
+  /* ==== ĐỔI MẬT KHẨU ADMIN Ở ĐÂY ==== */
+  var ADMIN_PASSWORD = "2026";
+  /* =================================== */
+
+  var root=document.getElementById('adminRoot'), gate=document.getElementById('admGate'), appEl=document.getElementById('admApp'),
+      ALL=[], filt="all", sideF="", loadedOnce=false, tab="ov";
+
+  function isAdmin(){ return true; }
+  function route(){
+    if(isAdmin()){
+      root.classList.add('on'); document.body.classList.add('adm-on'); document.body.classList.remove('w21-khoa'); var cv=document.getElementById('w21Mo'); if(cv)cv.hidden=true; var au=document.getElementById('music'); if(au)au.pause();
+      var ok=false; try{ ok=sessionStorage.getItem('trungnga_admin')==='1'; }catch(e){}
+      if(ok) showApp();
+      else { gate.style.display='block'; appEl.classList.remove('on'); setTimeout(function(){document.getElementById('admPw').focus();},50); }
+    } else { root.classList.remove('on'); document.body.classList.remove('adm-on'); var cv2=document.getElementById('w21Mo'); if(cv2&&!cv2.classList.contains('da-mo'))cv2.hidden=false; }
+  }
+  window.addEventListener('hashchange', route); setTimeout(route,0);
+
+  function tryLogin(){
+    if(document.getElementById('admPw').value===ADMIN_PASSWORD){ try{sessionStorage.setItem('trungnga_admin','1');}catch(e){} showApp(); }
+    else document.getElementById('admPwErr').textContent='Mật khẩu chưa đúng.';
+  }
+  document.getElementById('admPwBtn').addEventListener('click', tryLogin);
+  document.getElementById('admPw').addEventListener('keydown', function(e){ if(e.key==='Enter') tryLogin(); });
+
+  function showApp(){ gate.style.display='none'; appEl.classList.add('on'); if(!loadedOnce){ loadedOnce=true; load(); } }
+  function whenDB(cb){ if(window.WeddingDB) cb(); else window.addEventListener('weddingdb-ready', cb, {once:true}); }
+
+  function load(){
+    document.getElementById('admRsvpBody').innerHTML='<div class="qk-empty">Đang tải…</div>';
+    document.getElementById('admWishBody').innerHTML='<div class="qk-empty">Đang tải…</div>';
+    document.getElementById('admSigBody').innerHTML='<div class="qk-empty">Đang tải…</div>';
+    whenDB(function(){
+      window.WeddingDB.loadAll().then(function(list){ ALL=list; window.__qkAll=list; render(); window.dispatchEvent(new Event('qk-data')); })
+        .catch(function(err){ document.getElementById('admRsvpBody').innerHTML='<div class="qk-empty">Lỗi tải: '+esc(err.message)+'</div>'; document.getElementById('admWishBody').innerHTML=''; document.getElementById('admSigBody').innerHTML=''; console.error(err); });
+    });
+  }
+  document.getElementById('admReload').addEventListener('click', load);
+
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function fmtDate(ts){ if(!ts) return ''; var d=ts.toDate?ts.toDate():new Date(ts); return d.toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+  function yes(x){ return x.attend==='Có tham dự'; }
+  function n(x){ return yes(x)?(parseInt(x.numGuest,10)||0):0; }
+  function norm(t){ return String(t||'').trim().toLowerCase(); }
+  function sideOf(x){ return x.side==='trai'?'trai':'gai'; }
+  function sideLb(x){ return sideOf(x)==='trai'?'Nhà trai':'Nhà gái'; }
+
+  /* ===== tab ===== */
+  function setTab(t){
+    tab=t;
+    root.querySelectorAll('.qk-tab').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-t')===t); });
+    root.querySelectorAll('.qk-pane[data-t]').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-t')===t); });
+    window.dispatchEvent(new CustomEvent('qk-tab',{detail:t}));
+    root.scrollTop=0;
+  }
+  document.getElementById('qkTabs').addEventListener('click', function(e){ var b=e.target.closest('.qk-tab'); if(b) setTab(b.getAttribute('data-t')); });
+
+  var IC={
+    users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c1.9.6 3.1 2.2 3.5 5.2"/></svg>',
+    send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 3 3 10.5l7 2.5 2.5 7z"/><path d="m10 13 11-10"/></svg>',
+    ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5 1.6 0 3 .4 4.1 1.1"/><path d="m15 17.5 2.2 2.2 4-4.4"/></svg>',
+    heart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M12 16.5s-3.6-2.2-3.6-5a2 2 0 0 1 3.6-1.2 2 2 0 0 1 3.6 1.2c0 2.8-3.6 5-3.6 5z"/></svg>'
+  };
+  function card(ic,l,v,sm){ return '<div class="qk-card"><div class="lb">'+IC[ic]+l+'</div><div class="v">'+v+(sm?'<small>'+sm+'</small>':'')+'</div></div>'; }
+  function pct(a,b){ return b>0?Math.round(a*100/b):0; }
+
+  function render(){
+    var rs=ALL.filter(function(x){return x.attend;});
+    var wishes=ALL.filter(function(x){return x.wish && x.wish.trim();});
+    var going=rs.filter(yes), notgo=rs.filter(function(x){return !yes(x);});
+    var sum=function(a){return a.reduce(function(s,x){return s+n(x);},0);};
+    var inv=invLoad();
+    var names={}; rs.forEach(function(x){ names[sideOf(x)+'|'+norm(x.invitedAs)]=1; names[sideOf(x)+'|'+norm(x.guestName)]=1; });
+    var replied=inv.filter(function(it){ return names[(it.side==='trai'?'trai':'gai')+'|'+norm(it.name)]; }).length;
+    var unreplied=inv.length-replied;
+
+    document.getElementById('qkStats').innerHTML=
+      card('users','Phản hồi',rs.length)+
+      card('send','Link đã tạo',inv.length,replied+' đã trả lời')+
+      card('ok','Sẽ đến dự',sum(going),'người')+
+      card('heart','Lời chúc',wishes.length);
+
+    var tot=rs.length+unreplied;
+    document.getElementById('qkRows').innerHTML=
+      '<button class="qk-row" data-go="yes"><div class="t"><span>Sẽ tham dự</span><em>'+sum(going)+' người</em></div><div class="d">'+going.length+' lượt phản hồi</div><div class="qk-bar g"><b style="width:'+pct(going.length,tot)+'%"></b></div></button>'+
+      '<button class="qk-row" data-go="no"><div class="t"><span>Không tham dự</span><em>'+notgo.length+' lượt</em></div><div class="d">Đã báo không đến được</div><div class="qk-bar r"><b style="width:'+pct(notgo.length,tot)+'%"></b></div></button>'+
+      '<button class="qk-row" data-go="all"><div class="t"><span>Chưa trả lời</span><em>'+unreplied+' link</em></div><div class="d">Link đã tạo nhưng chưa thấy phản hồi</div><div class="qk-bar n"><b style="width:'+pct(unreplied,tot)+'%"></b></div></button>';
+    root.querySelectorAll('.qk-row').forEach(function(b){ b.onclick=function(){ setFilter(b.getAttribute('data-go')); setTab('gs'); }; });
+    var sideHtml='';
+    [['gai','Nhà gái'],['trai','Nhà trai']].forEach(function(k){
+      var a=rs.filter(function(x){return sideOf(x)===k[0];}), g=a.filter(yes);
+      sideHtml+='<div class="qk-row" style="cursor:default"><div class="t"><span>'+k[1]+'</span><em>'+sum(g)+' người sẽ đến</em></div><div class="d">'+a.length+' lượt phản hồi · '+g.length+' sẽ đến · '+(a.length-g.length)+' không đến</div><div class="qk-bar g"><b style="width:'+pct(a.length,rs.length)+'%"></b></div></div>';
+    });
+    document.getElementById('qkSide').innerHTML=sideHtml;
+
+    var list=rs.filter(function(x){ if(sideF && sideOf(x)!==sideF) return false; if(filt==='yes') return yes(x); if(filt==='no') return !yes(x); return true; });
+    document.getElementById('admRsvpCnt').textContent=list.length+' lượt · '+sum(list)+' khách';
+    if(!list.length) document.getElementById('admRsvpBody').innerHTML='<div class="qk-empty">Chưa có xác nhận nào.</div>';
+    else {
+      var h='';
+      list.forEach(function(x){
+        h+='<div class="qk-item"><div class="hd"><div class="nm">'+esc(x.guestName)+(x.invitedAs&&x.invitedAs!==x.guestName?'<small>mời: '+esc(x.invitedAs)+'</small>':'')+'</div>'+
+           '<span class="qk-tag '+(yes(x)?'yes':'no')+'">'+(yes(x)?'Sẽ đến · '+n(x)+' người':'Không đến')+'</span></div>'+
+           
+           '<div class="mt"><span>'+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
+      });
+      document.getElementById('admRsvpBody').innerHTML=h;
+    }
+
+    document.getElementById('admWishCnt').textContent=wishes.length+' lời chúc';
+    if(!wishes.length) document.getElementById('admWishBody').innerHTML='<div class="qk-empty">Chưa có lời chúc nào.</div>';
+    else {
+      var h2='';
+      wishes.forEach(function(x){
+        h2+='<div class="qk-item"><div class="hd"><div class="nm">'+esc(x.guestName)+'</div></div><div class="wish">'+esc(x.wish)+'</div>'+
+            '<div class="mt"><span>'+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
+      });
+      document.getElementById('admWishBody').innerHTML=h2;
+    }
+
+    var sigs=ALL.filter(function(x){return x.sign;});
+    document.getElementById('admSigCnt').textContent=sigs.length+' chữ ký';
+    if(!sigs.length) document.getElementById('admSigBody').innerHTML='<div class="qk-empty">Chưa có chữ ký nào.</div>';
+    else {
+      var h3='<div class="qk-sig-grid">';
+      sigs.forEach(function(x){
+        h3+='<div class="qk-sig-card"><canvas width="300" height="120" data-sig="'+esc(x.id)+'"></canvas>'+
+            '<div class="nm">'+esc(x.guestName)+'</div>'+
+            '<div class="mt"><span>'+esc(fmtDate(x.createdAt))+'</span><button class="qk-del" data-id="'+x.id+'">Xoá</button></div></div>';
+      });
+      h3+='</div>';
+      document.getElementById('admSigBody').innerHTML=h3;
+      sigs.forEach(function(x){
+        var cv=document.querySelector('#admSigBody canvas[data-sig="'+x.id+'"]');
+        if(!cv) return;
+        var paths; try{ paths=JSON.parse(x.sign); }catch(e){ return; }
+        var ctx=cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height);
+        ctx.strokeStyle=ctx.fillStyle='#6e432e'; ctx.lineWidth=3.5; ctx.lineCap=ctx.lineJoin='round';
+        paths.forEach(function(path){
+          ctx.beginPath();
+          path.forEach(function(pt,i){ ctx[i?'lineTo':'moveTo'](pt[0]*cv.width/1000, pt[1]*cv.height/1000); });
+          ctx.stroke();
+          if(path.length===1){ ctx.beginPath(); ctx.arc(path[0][0]*cv.width/1000, path[0][1]*cv.height/1000, 1.75, 0, 2*Math.PI); ctx.fill(); }
+        });
+      });
+    }
+
+    root.querySelectorAll('.qk-del[data-id]').forEach(function(b){ b.addEventListener('click', function(){ removeItem(b.getAttribute('data-id')); }); });
+    invRender();
+  }
+
+  function removeItem(id){
+    var it=ALL.filter(function(x){return x.id===id;})[0];
+    if(!confirm('Xoá "'+(it&&it.guestName||'mục này')+'"? Không khôi phục được.')) return;
+    window.WeddingDB.remove(id).then(function(){ ALL=ALL.filter(function(x){return x.id!==id;}); window.__qkAll=ALL; render(); if(window.__reloadWishes) window.__reloadWishes(); })
+      .catch(function(err){ alert('Xoá không được: '+err.message); });
+  }
+
+  function setFilter(f){
+    filt=f;
+    root.querySelectorAll('.qk-chip').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-f')===f); });
+    render();
+  }
+  document.getElementById('admSideFilters').addEventListener('click', function(e){
+    var c=e.target.closest('.qk-chip'); if(!c) return;
+    sideF=c.getAttribute('data-s')||'';
+    document.querySelectorAll('#admSideFilters .qk-chip').forEach(function(x){ x.classList.toggle('on', x===c); });
+    render();
+  });
+  document.getElementById('admFilters').addEventListener('click', function(e){
+    var c=e.target.closest('.qk-chip'); if(!c) return; setFilter(c.getAttribute('data-f'));
+  });
+
+  document.getElementById('admCsv').addEventListener('click', function(){
+    var rows=[['Khách','Mời với tên','Tham dự','Số khách','Lời chúc','Thời gian']];
+    ALL.forEach(function(x){ rows.push([x.guestName||'',x.invitedAs||'',x.attend||'',yes(x)?n(x):0,x.wish||'',fmtDate(x.createdAt)]); });
+    var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='khach-moi-duc-trung-thao-nga.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  /* ===== link mời: tạo + lưu lại danh sách ===== */
+  var INV_KEY='tn_invites';
+  function invLoad(){ try{ return JSON.parse(localStorage.getItem(INV_KEY)||'[]'); }catch(e){ return []; } }
+  function invSave(a){ try{ localStorage.setItem(INV_KEY, JSON.stringify(a)); }catch(e){} }
+  function copyText(t, b, label){
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ b.textContent='Đã chép ✓'; setTimeout(function(){b.textContent=label;},1500); })
+      .catch(function(){ prompt('Chép:',t); });
+  }
+  /* ===== lời mời kèm link ===== */
+  var XH={anh:['anh','em','vợ chồng anh','than'],chi:['chị','em','vợ chồng chị','than'],ban:['bạn','mình','vợ chồng bạn','than'],cau:['cậu','tớ','vợ chồng cậu','than'],co:['cô','con','cô chú','le'],chu:['chú','con','cô chú','le'],bac:['bác','con','hai bác','le']};
+  var TPL={
+    than:"Hello [tên] ❤️\n\nLâu rồi tụi [mình] chưa có dịp gặp [khách], không biết dạo này [khách] có khỏe không. Dù ai cũng bận với công việc và cuộc sống riêng, [mình] vẫn luôn nhớ và trân trọng những người đã từng đồng hành, giúp đỡ và cùng [mình] đi qua nhiều kỷ niệm nè :3\n\nHôm nay [mình] muốn chia sẻ với [khách] một tin thật vui: tụi [mình] sắp về chung một nhà rồi. Với tụi [mình] đây là ngày rất đặc biệt, nên [mình] mong được đón những người mà mình thương quý đến chứng kiến và chung vui.\n\n[mình] xin phép gửi [khách] thiệp cưới online trước, rất mong [cả nhà] sẽ dành chút thời gian đến dự cùng tụi [mình] nha!\n\n💌 [link]\n\nTrong thiệp có đầy đủ thời gian và địa điểm. Nếu sắp xếp được, [khách] nhắn [mình] một tiếng để tụi [mình] đón tiếp chu đáo, và gửi tụi [mình] đôi lời chúc trên thiệp nhen. [mình] sẽ ghé gửi thiệp cưới đến tận tay [khách] sau nè.\n\nCảm ơn [khách] đã dành thời gian đọc những dòng này, và cảm ơn vì đã luôn ở đó. Sự có mặt của [cả nhà] là món quà ý nghĩa nhất với tụi [mình]. Hẹn gặp [cả nhà] trong ngày vui nhé! ❤️",
+    le:"Dạ [mình] chào [tên] ạ.\n\nLâu rồi [mình] chưa có dịp đến thăm hỏi, [mình] kính chúc [khách] và gia đình luôn mạnh khỏe, bình an ạ.\n\nHôm nay [mình] xin phép được báo với [khách] một tin vui: tụi [mình] sắp tổ chức đám cưới. Từ trước đến nay [khách] luôn quan tâm, thương mến [mình] và gia đình, nên trong ngày trọng đại này, tụi [mình] rất mong được đón [khách] đến chung vui và chúc phúc ạ.\n\nTụi [mình] xin phép gửi trước thiệp cưới online, kính mời [cả nhà] đến dự cùng gia đình tụi [mình]:\n\n💌 [link]\n\nThời gian và địa điểm có ghi đầy đủ trong thiệp ạ. [mình] sẽ ghé gửi thiệp đến tận tay [khách] sau. [mình] xin phép nhắn trước để [khách] tiện sắp xếp thời gian ạ.\n\nSự hiện diện của [cả nhà] là niềm vinh dự và niềm vui rất lớn đối với tụi [mình] cùng hai bên gia đình. [mình] cảm ơn [khách] và kính mong được đón tiếp [cả nhà] ạ ❤️",
+    trang:"[mình] chào [tên],\n\nLời đầu tiên, [mình] xin chúc [khách] và gia đình nhiều sức khỏe, công việc thuận lợi.\n\n[mình] xin trân trọng thông báo tụi [mình] sắp tổ chức lễ cưới. Trong suốt thời gian qua, [mình] đã nhận được nhiều sự quan tâm và hỗ trợ từ [khách], [mình] thật sự rất trân trọng điều đó. Vì vậy, tụi [mình] mong có vinh dự được đón [cả nhà] đến chung vui trong ngày trọng đại này.\n\n[mình] xin phép gửi trước thiệp cưới online để [khách] tiện theo dõi thời gian, địa điểm và sắp xếp lịch:\n\n💌 [link]\n\n[mình] sẽ gửi thiệp đến tận tay [khách] sau. Nếu sắp xếp được, rất mong [khách] phản hồi giúp để tụi [mình] chuẩn bị đón tiếp được chu đáo.\n\nSự hiện diện của [cả nhà] là niềm vinh hạnh đối với tụi [mình] và gia đình. [mình] xin chân thành cảm ơn và kính chúc [khách] mọi điều tốt đẹp.\n\nTrân trọng."
+  };
+  var TPL_KEY='hn_invite_tpl';
+  function $i(id){ return document.getElementById(id); }
+  function tplAll(){ try{ return JSON.parse(localStorage.getItem(TPL_KEY)||'{}')||{}; }catch(e){ return {}; } }
+  function tplGet(v){ return tplAll()[v] || TPL[v]; }
+  function buildMsg(it){
+    var x=XH[it.xh]||XH.anh;
+    var ten=it.name.replace(/^(Anh|Chị|Bạn|Cậu|Cô|Chú|Bác)(?=\s)/,function(w){ return w.toLowerCase(); });
+    var v={'[tên]':ten,'[khách]':x[0],'[mình]':x[1],'[cả nhà]':it.plus?x[2]:x[0]};
+    var t=tplGet(it.voice||x[3]).replace(/\[(tên|khách|mình|cả nhà)\]/g,function(k){ return v[k]; });
+    t=t.replace(/(^|\n|[.!?]\s+)(\p{Ll})/gu,function(m,a,c){ return a+c.toUpperCase(); });
+    return t.split('[link]').join(it.link);
+  }
+  function copyMsg(text,b,label,done){
+    function ok(){ b.textContent='Đã chép ✓'; setTimeout(function(){b.textContent=label;},1500); if(done) done(); }
+    function old(){
+      var t=document.createElement('textarea'); t.value=text; t.setAttribute('readonly',''); t.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(t); t.focus(); t.select(); t.setSelectionRange(0,text.length);
+      var r=false; try{ r=document.execCommand('copy'); }catch(e){} t.remove();
+      if(r) ok(); else { showMsg(text); $i('admMsgText').select(); alert('Máy không cho chép tự động. Nhấn giữ vào lời mời rồi chọn Sao chép.'); }
+    }
+    if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(ok,old); else old();
+  }
+  function showMsg(text){ $i('admMsgText').value=text; $i('admMsgOut').classList.add('on'); }
+  function markSent(used){
+    var a=invLoad(); a.forEach(function(it){ if(it.link===used.link){ it.sent=true; it.xh=used.xh; it.voice=used.voice; it.plus=used.plus; } }); invSave(a);
+    setTimeout(invRender,1600);
+  }
+  var current=null;
+  function preview(it){
+    current=it; showMsg(buildMsg(it));
+    $i('admCopyMsg').onclick=function(){ copyMsg($i('admMsgText').value,this,'Chép lời mời',function(){ markSent(it); }); };
+  }
+  function picked(){ return {xh:$i('invXh').value, voice:$i('invVoice').value, plus:$i('invPlus').checked}; }
+  function refresh(){
+    $i('invTpl').value=tplGet($i('invVoice').value);
+    if(!current) return;
+    preview(Object.assign({},current,picked()));
+  }
+  $i('invXh').innerHTML=Object.keys(XH).map(function(k){ return '<option value="'+k+'">'+XH[k][1]+' mời '+XH[k][0]+'</option>'; }).join('');
+  $i('invXh').onchange=function(){ $i('invVoice').value=XH[this.value][3]; refresh(); };
+  $i('invVoice').onchange=refresh;
+  $i('invPlus').onchange=refresh;
+  $i('invTpl').oninput=function(){
+    var all=tplAll(); all[$i('invVoice').value]=this.value;
+    try{ localStorage.setItem(TPL_KEY,JSON.stringify(all)); }catch(e){}
+    if(current) preview(current);
+  };
+  $i('invTplReset').onclick=function(){
+    var all=tplAll(); delete all[$i('invVoice').value];
+    try{ localStorage.setItem(TPL_KEY,JSON.stringify(all)); }catch(e){}
+    refresh();
+  };
+  $i('invTpl').value=tplGet('than');
+  function invRender(){
+    var a=invLoad(), box=document.getElementById('admSaved');
+    if(!a.length){ box.innerHTML='<div class="qk-note">Link đã tạo sẽ được lưu ở đây (trên máy này).</div>'; return; }
+    var names={}; ALL.filter(function(x){return x.attend;}).forEach(function(x){ names[sideOf(x)+'|'+norm(x.invitedAs)]=1; names[sideOf(x)+'|'+norm(x.guestName)]=1; });
+    var h='<div class="qk-saved-hd"><span>Đã tạo '+a.length+' link</span><button class="qk-mini" id="admCopyAll">Chép tất cả</button></div>';
+    a.forEach(function(it,i){
+      var r=names[(it.side==='trai'?'trai':'gai')+'|'+norm(it.name)];
+      h+='<div class="qk-si"><div class="nm"><b>'+esc(it.name)+'</b><span>'+esc(it.link)+'</span></div>'+
+         '<span class="qk-tag '+(r?'yes':'nr')+'">'+(r?'Đã trả lời':'Chưa trả lời')+'</span>'+
+         '<button class="qk-mini" data-m="'+i+'">'+(it.sent?'Chép lại ✓':'Lời mời')+'</button><button class="qk-mini" data-c="'+i+'">Link</button><button class="qk-mini x" data-x="'+i+'">Xoá</button></div>';
+    });
+    box.innerHTML=h;
+    box.querySelectorAll('[data-c]').forEach(function(b){ b.onclick=function(){ copyText(a[+b.dataset.c].link,b,'Link'); }; });
+    box.querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){
+      var it=a[+b.dataset.m];
+      if(!it.xh){ preview(Object.assign(it,picked())); $i('admMsgOut').scrollIntoView({block:'center'}); return; }
+      copyMsg(buildMsg(it),b,b.textContent,function(){ markSent(it); });
+    }; });
+    box.querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ var arr=invLoad(); arr.splice(+b.dataset.x,1); invSave(arr); render(); }; });
+    document.getElementById('admCopyAll').onclick=function(){
+      copyText(a.map(function(it){ return it.name+': '+it.link; }).join('\n'), this, 'Chép tất cả');
+    };
+  }
+  document.getElementById('admMkLink').addEventListener('click', async function(){
+    var name=document.getElementById('admGuestFor').value.trim(); if(!name){ alert('Nhập tên khách.'); return; }
+    var button=this, out=document.getElementById('admLinkOut');
+    button.disabled=true; button.textContent='Đang tạo…'; out.classList.remove('on');
+    try{
+      var guestSide=document.getElementById('admGuestSide').value;
+      var u=new URL(location.origin+location.pathname); u.pathname='/'; u.searchParams.set('to',name.slice(0,80)); var link=u.href, invitation={name:name.slice(0,80),link:link};
+      document.getElementById('admLinkText').textContent=link; out.classList.add('on');
+      document.getElementById('admCopyLink').onclick=function(){ copyText(link,this,'Sao chép'); };
+      var a=invLoad().filter(function(it){ return it.name!==invitation.name; });
+      var item=Object.assign({name:invitation.name, side:guestSide, link:link, at:Date.now()},picked()); a.unshift(item); invSave(a); preview(item);
+      document.getElementById('admGuestFor').value=''; render();
+    } catch(error){ alert(error.message || 'Chưa tạo được link, vui lòng thử lại.'); }
+    finally{ button.disabled=false; button.textContent='Tạo link'; }
+  });
+  invRender();
+
+  route();
+})();
+</script>
+<script>
+(function(){
+  var root=document.getElementById('adminRoot');
+  var GIFT_VERIFY='780711f91198b6d33e078df3e73b326de887905f85846e5476282d3c435d4563';
+  var WEDDING=new Date('2026-12-27T17:30:00+07:00');
+  function $(id){ return document.getElementById(id); }
+  function esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function whenDB(cb){ if(window.WeddingDB) cb(); else window.addEventListener('weddingdb-ready', cb, {once:true}); }
+  function money(v){ return (Math.round(v)||0).toLocaleString('vi-VN')+'đ'; }
+  function short(v){ if(v>=1e9) return (v/1e9).toFixed(2).replace(/\.?0+$/,'')+' tỷ'; if(v>=1e6) return (v/1e6).toFixed(1).replace(/\.0$/,'')+' tr'; if(v>=1e3) return Math.round(v/1e3)+'k'; return String(v); }
+  function parseAmt(t){ var n=parseInt(String(t||'').replace(/[^\d]/g,''),10)||0; if(n>0 && n<10000) n*=1000; return n; }
+  function copyText(t,b,label){
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ b.textContent='Đã chép ✓'; setTimeout(function(){b.textContent=label;},1500); })
+      .catch(function(){ prompt('Chép:',t); });
+  }
+  async function sha(t){ var b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join(''); }
+  function guestNames(){
+    var seen={}, out=[];
+    (window.__qkAll||[]).forEach(function(x){ [x.invitedAs,x.guestName].forEach(function(n){ n=(n||'').trim(); if(n && !seen[n.toLowerCase()]){ seen[n.toLowerCase()]=1; out.push(n); } }); });
+    try{ JSON.parse(localStorage.getItem('tn_invites')||'[]').forEach(function(it){ var n=(it.name||'').trim(); if(n && !seen[n.toLowerCase()]){ seen[n.toLowerCase()]=1; out.push(n); } }); }catch(e){}
+    return out;
+  }
+  function fillNames(){
+    var h=guestNames().map(function(n){ return '<option value="'+esc(n)+'">'; }).join('');
+    $('gfNames').innerHTML=h; $('tyGuests').innerHTML=h;
+  }
+  window.addEventListener('qk-data', fillNames);
+
+  /* ================= SỔ TIỀN MỪNG ================= */
+  var KEY=null, GIFTS=[], editId=null, sideF='', q='';
+  try{ KEY=sessionStorage.getItem('tn_giftkey'); }catch(e){}
+  async function unlock(){
+    var pw=$('gfPw').value; $('gfPwErr').textContent='';
+    if(!pw) return;
+    var k=(await sha('xt-gift-key|'+pw)).slice(0,40), G=null;
+    $('gfPwBtn').disabled=true;
+    try{
+      await new Promise(function(r){ whenDB(r); }); G=window.WeddingDB.gift;
+      if(!(await G.exists(k))){
+        var initial=(await sha('xt-gift-verify|'+pw))===GIFT_VERIFY;
+        if(!initial || await G.changed()){ $('gfPwErr').textContent='Mật khẩu sổ chưa đúng.'; return; }
+        await G.mark(k);
+      }
+    }catch(err){ $('gfPwErr').textContent='Chưa kết nối được: '+err.message; return; }
+    finally{ $('gfPwBtn').disabled=false; }
+    KEY=k;
+    try{ sessionStorage.setItem('tn_giftkey',KEY); }catch(e){}
+    $('gfPw').value=''; openBook();
+  }
+  $('gfPwBtn').addEventListener('click', unlock);
+  $('gfPw').addEventListener('keydown', function(e){ if(e.key==='Enter') unlock(); });
+  $('gfLockBtn').addEventListener('click', function(e){ e.preventDefault(); KEY=null; try{sessionStorage.removeItem('tn_giftkey');}catch(_){} GIFTS=[]; $('gfApp').style.display='none'; $('gfLock').style.display='block'; });
+  function openBook(){ $('gfLock').style.display='none'; $('gfApp').style.display='block'; fillNames(); loadGifts(); }
+  function loadGifts(){
+    $('gfList').innerHTML='<div class="qk-empty">Đang tải…</div>';
+    whenDB(function(){
+      window.WeddingDB.gift.list(KEY).then(function(l){
+        GIFTS=l.sort(function(a,b){ var ta=a.createdAt&&a.createdAt.seconds||9e12, tb=b.createdAt&&b.createdAt.seconds||9e12; return tb-ta; });
+        renderGifts();
+      }).catch(function(err){ $('gfList').innerHTML='<div class="qk-empty">Lỗi tải sổ: '+esc(err.message)+'</div>'; });
+    });
+  }
+  function card(l,v,sm,cls){ return '<div class="qk-card"><div class="lb">'+l+'</div><div class="v '+(cls||'')+'">'+v+(sm?'<small>'+sm+'</small>':'')+'</div></div>'; }
+  function renderGifts(){
+    var cash=GIFTS.filter(function(g){return g.method!=='Vàng / quà';});
+    var tot=cash.reduce(function(s,g){return s+(g.amount||0);},0);
+    var ck=GIFTS.filter(function(g){return g.method==='Chuyển khoản';}).reduce(function(s,g){return s+(g.amount||0);},0);
+    var gai=cash.filter(function(g){return g.side==='Nhà gái';}).reduce(function(s,g){return s+(g.amount||0);},0);
+    var trai=cash.filter(function(g){return g.side==='Nhà trai';}).reduce(function(s,g){return s+(g.amount||0);},0);
+    $('gfStats').innerHTML=
+      card('Tổng tiền mừng',short(tot),'','money')+
+      card('Số phong bì',GIFTS.length,cash.length?('TB '+short(Math.round(tot/cash.length))):'')+
+      card('Nhà gái / Nhà trai',short(gai)+' / '+short(trai),'','money')+
+      card('Chuyển khoản',short(ck),tot?Math.round(ck*100/tot)+'%':'','money');
+    var groups={}; cash.forEach(function(g){ var k=g.group||'Khác'; groups[k]=groups[k]||{n:0,s:0}; groups[k].n++; groups[k].s+=g.amount||0; });
+    var keys=Object.keys(groups).sort(function(a,b){return groups[b].s-groups[a].s;});
+    $('gfRows').innerHTML=keys.length?keys.map(function(k){
+      return '<div class="qk-row" style="cursor:default"><div class="t"><span>'+esc(k)+'</span><em>'+money(groups[k].s)+'</em></div><div class="d">'+groups[k].n+' phong bì</div><div class="qk-bar g"><b style="width:'+(tot?Math.round(groups[k].s*100/tot):0)+'%"></b></div></div>';
+    }).join(''):'<div class="qk-empty">Chưa có phong bì nào.</div>';
+    var list=GIFTS.filter(function(g){ return (!sideF||g.side===sideF) && (!q||String(g.name||'').toLowerCase().indexOf(q)>=0); });
+    var ls=list.filter(function(g){return g.method!=='Vàng / quà';}).reduce(function(s,g){return s+(g.amount||0);},0);
+    $('gfCnt').textContent=list.length+' phong bì · '+money(ls);
+    $('gfList').innerHTML=list.length?list.map(function(g){
+      return '<div class="qk-item"><div class="hd"><div class="nm">'+esc(g.name)+(g.note?'<small>'+esc(g.note)+'</small>':'')+'</div><div class="gf-amt">'+(g.method==='Vàng / quà'&&!g.amount?'Quà':money(g.amount))+'</div></div>'+
+        '<div class="gf-meta"><span>'+esc(g.side||'')+'</span><span>'+esc(g.group||'')+'</span><span>'+esc(g.method||'')+'</span></div>'+
+        '<div class="mt"><span></span><span><button class="qk-del" style="color:#8a4a58" data-e="'+g.id+'">Sửa</button><button class="qk-del" data-d="'+g.id+'">Xoá</button></span></div></div>';
+    }).join(''):'<div class="qk-empty">Không có phong bì nào khớp.</div>';
+    $('gfList').querySelectorAll('[data-e]').forEach(function(b){ b.onclick=function(){ startEdit(b.dataset.e); }; });
+    $('gfList').querySelectorAll('[data-d]').forEach(function(b){ b.onclick=function(){ delGift(b.dataset.d); }; });
+  }
+  function resetForm(){ editId=null; $('gfName').value=''; $('gfAmt').value=''; $('gfNote').value=''; $('gfFormTitle').textContent='Ghi phong bì'; $('gfSave').textContent='Lưu'; $('gfCancel').style.display='none'; }
+  function startEdit(id){
+    var g=GIFTS.filter(function(x){return x.id===id;})[0]; if(!g) return;
+    editId=id; $('gfName').value=g.name||''; $('gfAmt').value=g.amount?g.amount.toLocaleString('vi-VN'):''; $('gfNote').value=g.note||'';
+    $('gfSide').value=g.side||'Nhà gái'; $('gfGroup').value=g.group||'Khác'; $('gfMethod').value=g.method||'Tiền mặt';
+    $('gfFormTitle').textContent='Sửa phong bì'; $('gfSave').textContent='Cập nhật'; $('gfCancel').style.display='inline-block';
+    $('gfForm').scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  $('gfCancel').addEventListener('click', resetForm);
+  $('gfQuick').addEventListener('click', function(e){ var c=e.target.closest('.qk-chip'); if(c) $('gfAmt').value=(+c.dataset.v).toLocaleString('vi-VN'); });
+  $('gfAmt').addEventListener('blur', function(){ var n=parseAmt(this.value); this.value=n?n.toLocaleString('vi-VN'):''; });
+  $('gfSave').addEventListener('click', function(){
+    var d={ name:$('gfName').value.trim(), amount:parseAmt($('gfAmt').value), side:$('gfSide').value, group:$('gfGroup').value, method:$('gfMethod').value, note:$('gfNote').value.trim() };
+    if(!d.name){ alert('Nhập tên khách.'); return; }
+    if(!d.amount && d.method!=='Vàng / quà'){ alert('Nhập số tiền.'); return; }
+    var b=this; b.disabled=true;
+    var p=editId?window.WeddingDB.gift.update(KEY,editId,d):window.WeddingDB.gift.add(KEY,d);
+    p.then(function(){ var keepSide=d.side, keepGroup=d.group, keepM=d.method; resetForm(); $('gfSide').value=keepSide; $('gfGroup').value=keepGroup; $('gfMethod').value=keepM; loadGifts(); $('gfName').focus(); })
+     .catch(function(err){ alert('Chưa lưu được: '+err.message); })
+     .finally(function(){ b.disabled=false; });
+  });
+  function delGift(id){
+    var g=GIFTS.filter(function(x){return x.id===id;})[0];
+    if(!confirm('Xoá phong bì của "'+(g&&g.name||'')+'"? Không khôi phục được.')) return;
+    window.WeddingDB.gift.remove(KEY,id).then(loadGifts).catch(function(err){ alert('Xoá không được: '+err.message); });
+  }
+  var chgArmed=false, chgTimer=null;
+  $('gfChg').addEventListener('click', async function(){
+    var o=$('gfOld').value, n1=$('gfNew').value, n2=$('gfNew2').value, msg=$('gfChgMsg'), b=this;
+    msg.style.color='#c0364f';
+    try{
+      if(!KEY){ msg.textContent='Sổ đang khoá, hãy mở khoá lại bằng mật khẩu hiện tại.'; return; }
+      if(!o){ msg.textContent='Nhập mật khẩu hiện tại.'; return; }
+      if(n1.length<6){ msg.textContent='Mật khẩu mới cần ít nhất 6 ký tự.'; return; }
+      if(n1!==n2){ msg.textContent='Hai lần nhập mật khẩu mới chưa khớp.'; return; }
+      var oldK=(await sha('xt-gift-key|'+o)).slice(0,40);
+      if(oldK!==KEY){ msg.textContent='Mật khẩu hiện tại chưa đúng.'; return; }
+      var newK=(await sha('xt-gift-key|'+n1)).slice(0,40);
+      if(newK===KEY){ msg.textContent='Mật khẩu mới trùng mật khẩu cũ.'; return; }
+      if(!chgArmed){
+        chgArmed=true; b.textContent='Bấm lần nữa để xác nhận đổi';
+        msg.style.color='#8c7a78'; msg.textContent='Đổi xong nhớ báo mật khẩu mới cho người cùng quản lý sổ.';
+        clearTimeout(chgTimer); chgTimer=setTimeout(function(){ chgArmed=false; b.textContent='Đổi mật khẩu'; },8000);
+        return;
+      }
+      chgArmed=false; clearTimeout(chgTimer);
+      var G=window.WeddingDB.gift; b.disabled=true; msg.style.color='#8c7a78'; msg.textContent='Đang chuyển dữ liệu…';
+      if(await G.exists(newK)){ msg.style.color='#c0364f'; msg.textContent='Mật khẩu này không dùng được, chọn mật khẩu khác.'; return; }
+      var list=await G.list(KEY);
+      await G.mark(newK);
+      for(var i=0;i<list.length;i++){ var d=Object.assign({},list[i]); var id=d.id; delete d.id; await G.put(newK,id,d); }
+      try{ if(!(await G.changed())) await G.setChanged(); }catch(e){}
+      for(var j=0;j<list.length;j++){ await G.remove(KEY,list[j].id); }
+      await G.unmark(KEY);
+      KEY=newK; try{ sessionStorage.setItem('tn_giftkey',KEY); }catch(e){}
+      $('gfOld').value=$('gfNew').value=$('gfNew2').value='';
+      msg.style.color='#0b7a55'; msg.textContent='Đã đổi mật khẩu, chuyển '+list.length+' phong bì sang.';
+      loadGifts();
+    }catch(err){ msg.style.color='#c0364f'; msg.textContent='Chưa đổi được: '+((err&&err.message)||err)+'. Dữ liệu cũ vẫn còn, mật khẩu cũ vẫn dùng được.'; }
+    finally{ b.disabled=false; b.textContent='Đổi mật khẩu'; }
+  });
+  $('gfSearch').addEventListener('input', function(){ q=this.value.trim().toLowerCase(); renderGifts(); });
+  $('gfSideF').addEventListener('click', function(e){ var c=e.target.closest('.qk-chip'); if(!c) return; sideF=c.dataset.f; $('gfSideF').querySelectorAll('.qk-chip').forEach(function(x){x.classList.toggle('on',x===c);}); renderGifts(); });
+  $('gfCsv').addEventListener('click', function(){
+    var rows=[['Tên khách','Số tiền','Bên','Nhóm','Hình thức','Ghi chú']];
+    GIFTS.forEach(function(g){ rows.push([g.name||'',g.amount||0,g.side||'',g.group||'',g.method||'',g.note||'']); });
+    var csv='﻿'+rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    a.download='so-tien-mung-duc-trung-thao-nga.csv'; document.body.appendChild(a); a.click(); a.remove();
+  });
+  if(KEY) openBook();
+
+  /* ================= CẢM ƠN ================= */
+  var FB={
+    'Trang trọng':[
+      "Kính thưa quý ông bà, cô chú, anh chị cùng toàn thể bạn bè gần xa,\nNgày 27.12.2026 đã khép lại, nhưng những khoảnh khắc ấm áp mà mọi người dành cho vợ chồng con sẽ còn ở lại mãi. Thay mặt hai bên gia đình, Đức Trung & Thảo Nga xin gửi lời tri ân sâu sắc đến tất cả mọi người đã không quản đường xa, dành thời gian quý báu đến chung vui, gửi gắm những lời chúc phúc và tình cảm chân thành.\nChúng con xin cảm ơn ba mẹ hai bên, những người đã dành cả cuộc đời để vun đắp nên ngày hôm nay của chúng con.\nTrong lúc đón tiếp không tránh khỏi điều sơ suất, kính mong mọi người rộng lòng lượng thứ. Kính chúc quý vị luôn dồi dào sức khoẻ, bình an và hạnh phúc. 🤍",
+      "Có những ngày đi qua rất nhanh, nhưng sẽ ở lại trong lòng rất lâu.\nNgày 27.12 vừa qua, khi Đức Trung & Thảo Nga chính thức nên duyên vợ chồng, chúng con đã được nhìn thấy những gương mặt thân thương nhất. Ông bà, cô chú, anh chị, bạn bè, đồng nghiệp, có người đi cả chặng đường dài chỉ để có mặt trong khoảnh khắc ấy.\nCon xin cảm ơn ba mẹ đã nuôi dưỡng, tảo tần, và hôm nay trao cho chúng con một khởi đầu trọn vẹn. Cảm ơn tất cả mọi người vì từng lời chúc, từng cái nắm tay, từng ánh mắt mừng vui.\nVợ chồng con xin hứa sẽ thương yêu, nâng đỡ nhau đi hết đoạn đường phía trước để không phụ tấm lòng của mọi người. Kính chúc quý vị luôn mạnh khoẻ và an yên. 🤍"
+    ],
+    'Ấm áp':[
+      'Cảm ơn mọi người đã đến, đã chúc, đã cười cùng tụi mình trong ngày 27.12 vừa rồi. 💍\nNhìn lại ảnh mới thấy mình được thương nhiều như vậy. Tụi mình sẽ giữ những lời chúc ấy thật kỹ, sống thật tốt để không phụ lòng mọi người.\nThương lắm! Đức Trung & Thảo Nga',
+      'Một ngày dài mà trôi qua nhanh quá. Cảm ơn ba mẹ hai bên đã lo cho tụi con từng chút, cảm ơn họ hàng, anh chị em và bạn bè đã có mặt, người ở xa thì gửi lời chúc, gửi quà về.\nTừ hôm nay tụi mình chính thức là một nhà rồi. ❤️'
+    ],
+    'Vui vẻ':[
+      'Chính thức hết ế! 🎉\nCảm ơn cả nhà đã tới quẩy cùng Đức Trung & Thảo Nga hôm 27.12. Đồ ăn hết, rượu hết, chỉ có tình cảm mọi người là còn nguyên. Ai chưa kịp chụp hình với cô dâu chú rể thì hẹn cà phê bù nha!',
+      'Đám cưới xong rồi, giờ mới có thời gian ngồi đọc lại hết lời chúc. Cảm ơn mọi người nhiều nha, vui không tả nổi! Ai có ảnh đẹp nhớ gửi tụi mình xin với nha 📸'
+    ],
+    'Ngắn gọn':[
+      'Cảm ơn mọi người đã đến chung vui cùng Đức Trung & Thảo Nga. Thương nhiều! 🤍',
+      '27.12.2026 ✨ Cảm ơn tất cả mọi người vì một ngày thật trọn vẹn. Đức Trung & Thảo Nga'
+    ]
+  };
+  var MSG={
+ "Ông bà, cô chú (xưng con)": {
+  "def": "cô chú",
+  "t": [
+   "Dạ con chào {ten}. Vợ chồng con xin cảm ơn {ten} đã dành thời gian đến dự đám cưới của tụi con. Hôm đó khách đông, tụi con chưa kịp mời {ten} được chu đáo, có gì thiếu sót mong {ten} bỏ qua cho tụi con. Con kính chúc {ten} và gia đình luôn mạnh khoẻ, bình an ạ!",
+   "Dạ con chào {ten}. Tụi con đã nhận được quà và lời chúc của {ten} rồi ạ, vợ chồng con quý lắm. Tiếc là hôm đó {ten} không ghé được, hôm nào tụi con xin phép qua thăm {ten} ạ. Con chúc {ten} nhiều sức khoẻ!"
+  ]
+ },
+ "Họ hàng lớn (xưng cháu)": {
+  "def": "bác",
+  "t": [
+   "Dạ cháu chào {ten}. Vợ chồng cháu cảm ơn {ten} đã đến chung vui trong ngày cưới của tụi cháu. Hôm đó bận bịu quá, cháu chưa kịp ngồi hỏi thăm {ten} được nhiều, có gì sơ suất mong {ten} thông cảm cho tụi cháu. Cháu chúc {ten} và cả nhà luôn mạnh khoẻ ạ!",
+   "Dạ cháu chào {ten}. Tụi cháu nhận được quà và lời chúc của {ten} rồi ạ, cảm ơn {ten} nhiều lắm. Dịp gần nhất vợ chồng cháu sẽ qua thăm {ten} ạ!"
+  ]
+ },
+ "Anh chị (xưng em)": {
+  "def": "anh chị",
+  "t": [
+   "Em cảm ơn {ten} đã đến chung vui với vợ chồng em nha. Hôm đó lu bu quá em chưa kịp ngồi nói chuyện với {ten} được, có gì sơ suất {ten} thông cảm cho em nhé. Chúc {ten} và gia đình luôn vui khoẻ!",
+   "Em nhận được quà với lời chúc của {ten} rồi, cảm ơn {ten} nhiều lắm. Tiếc là hôm đó {ten} không ghé được, hẹn bữa nào vợ chồng em mời {ten} đi cà phê nha!"
+  ]
+ },
+ "Bạn bè (xưng mình)": {
+  "def": "bạn",
+  "t": [
+   "Cảm ơn {ten} đã tới chung vui với tụi mình nha! Có {ten} hôm đó vui hẳn luôn. Hôm nào rảnh tụi mình mời cà phê nói chuyện cho đã nhé 💛",
+   "Tụi mình nhận được quà và lời chúc của {ten} rồi, cảm ơn nhiều lắm nha. Tiếc là {ten} không tới được, hẹn dịp gần nhất gặp nhau nhé!"
+  ]
+ },
+ "Em (xưng anh chị)": {
+  "def": "em",
+  "t": [
+   "Anh chị cảm ơn {ten} đã đến chung vui với anh chị nha. Hôm đó đông quá chưa nói chuyện được với {ten} nhiều, bữa nào anh chị rủ {ten} đi ăn bù nha!",
+   "Anh chị nhận được quà với lời chúc của {ten} rồi, cảm ơn {ten} nhiều nha. Tiếc là {ten} không ghé được, hẹn gặp {ten} sớm nhé!"
+  ]
+ }
+};
+  var role=Object.keys(MSG)[0];
+  var tone='Trang trọng';
+  function renderTy(){
+    $('tyTone').innerHTML=Object.keys(FB).map(function(k){ return '<span class="qk-chip'+(k===tone?' on':'')+'" data-k="'+k+'">'+k+'</span>'; }).join('');
+    $('tyFb').innerHTML=FB[tone].map(function(t,i){ return '<div class="ty-card"><div class="tx">'+esc(t)+'</div><div class="ft"><button class="qk-mini" data-fb="'+i+'">Chép</button></div></div>'; }).join('');
+    $('tyFb').querySelectorAll('[data-fb]').forEach(function(b){ b.onclick=function(){ copyText(FB[tone][+b.dataset.fb],b,'Chép'); }; });
+    renderMsg();
+  }
+  function renderMsg(){
+    $('tyRole').innerHTML=Object.keys(MSG).map(function(k){ return '<span class="qk-chip'+(k===role?' on':'')+'" data-r="'+esc(k)+'">'+esc(k)+'</span>'; }).join('');
+    $('tyGuest').placeholder='Cách gọi khách (vd: '+MSG[role].def+' Hoa)';
+    var name=$('tyGuest').value.trim()||MSG[role].def;
+    var arr=MSG[role].t.map(function(t){ return t.split('{ten}').join(name); });
+    arr=arr.map(function(t){ return t.charAt(0).toUpperCase()+t.slice(1); });
+    $('tyMsg').innerHTML=arr.map(function(t,i){ return '<div class="ty-card"><div class="tx">'+esc(t)+'</div><div class="ft"><button class="qk-mini" data-m="'+i+'">Chép</button></div></div>'; }).join('');
+    $('tyMsg').querySelectorAll('[data-m]').forEach(function(b){ b.onclick=function(){ copyText(arr[+b.dataset.m],b,'Chép'); }; });
+  }
+  $('tyTone').addEventListener('click', function(e){ var c=e.target.closest('.qk-chip'); if(c){ tone=c.dataset.k; renderTy(); } });
+  $('tyGuest').addEventListener('input', renderMsg);
+  $('tyRole').addEventListener('click', function(e){ var c=e.target.closest('.qk-chip'); if(c){ role=c.dataset.r; renderMsg(); } });
+  renderTy();
+
+  /* ================= CHECKLIST ================= */
+  var CK_DEF=[
+    ['Trước 1 tháng',['Chốt danh sách khách mời hai bên','Gửi thiệp online cho khách ở xa','Chốt thực đơn và số bàn với nhà hàng','Thử váy cưới, áo dài, vest lần cuối','Đặt makeup, làm tóc cho ngày cưới','Chọn người dẫn chương trình, ban nhạc']],
+    ['Trước 2 tuần',['Gửi thiệp, nhắn tin mời khách còn lại','Chốt kịch bản lễ và tiệc với MC','Chuẩn bị nhẫn cưới','Chuẩn bị mâm quả, lễ vật','Đặt xe hoa, xe đưa đón họ hàng','Nhờ người phụ dâu, phụ rể, người bê tráp']],
+    ['Trước 1 tuần',['Gọi xác nhận lại số khách, báo số bàn chốt cho nhà hàng','Gửi nhà hàng video, slide chiếu màn hình','Chuẩn bị phong bì, tiền lẻ, quà cảm ơn','Sắp xếp sơ đồ chỗ ngồi họ hàng','Đổi tiền mới mừng tuổi, lì xì']],
+    ['1 đến 2 ngày trước',['Nhắc lịch makeup, chụp ảnh, xe hoa','Gom đồ: nhẫn, giấy tờ, váy, giày, phụ kiện','Phân công người giữ phong bì, sổ tiền mừng','Ngủ sớm, uống đủ nước']],
+    ['Ngày cưới',['Mang nhẫn và quà trao cho bố mẹ','Có người giữ điện thoại, sạc dự phòng','Ghi sổ tiền mừng ngay sau tiệc']],
+    ['Sau cưới',['Đăng status cảm ơn','Nhắn cảm ơn riêng khách thân','Thanh toán nốt các dịch vụ','Lưu file ảnh, video cưới']]
+  ];
+  var CK=null, ckTimer=null;
+  function ckDefault(){ var id=0, it=[]; CK_DEF.forEach(function(g){ g[1].forEach(function(t){ it.push({id:'d'+(id++),g:g[0],t:t,done:false}); }); }); return {items:it}; }
+  function ckLocal(){ try{ return JSON.parse(localStorage.getItem('tn_ck')||'null'); }catch(e){ return null; } }
+  function ckSave(){
+    try{ localStorage.setItem('tn_ck',JSON.stringify(CK)); }catch(e){}
+    clearTimeout(ckTimer); $('ckSync').textContent='Đang lưu…';
+    ckTimer=setTimeout(function(){ whenDB(function(){ window.WeddingDB.checklist.save({items:CK.items}).then(function(){ $('ckSync').textContent='Đã lưu, máy dâu và máy rể xem chung một checklist.'; }).catch(function(){ $('ckSync').textContent='Chỉ lưu được trên máy này (chưa kết nối được máy chủ).'; }); }); },600);
+  }
+  function ckRender(){
+    var days=Math.ceil((WEDDING-new Date())/864e5), done=CK.items.filter(function(x){return x.done;}).length;
+    $('ckStats').innerHTML=card('Còn lại',days>0?days:0,'ngày')+card('Đã xong',done,'/ '+CK.items.length);
+    $('ckBar').style.width=(CK.items.length?Math.round(done*100/CK.items.length):0)+'%';
+    $('ckList').innerHTML=CK_DEF.map(function(g){
+      var its=CK.items.filter(function(x){return x.g===g[0];}), d=its.filter(function(x){return x.done;}).length;
+      return '<div class="ck-g"><div class="ck-gh">'+esc(g[0])+'<small>'+d+'/'+its.length+'</small></div>'+
+        its.map(function(x){ return '<div class="ck-i'+(x.done?' done':'')+'"><input type="checkbox" id="ck_'+x.id+'" data-id="'+x.id+'"'+(x.done?' checked':'')+'><label for="ck_'+x.id+'">'+esc(x.t)+'</label><button class="qk-del" data-x="'+x.id+'">✕</button></div>'; }).join('')+
+        '<div class="ck-add"><input type="text" placeholder="Thêm việc…" maxlength="120" data-g="'+esc(g[0])+'"><button class="qk-mini" data-add="'+esc(g[0])+'">Thêm</button></div></div>';
+    }).join('');
+    $('ckList').querySelectorAll('input[type=checkbox]').forEach(function(c){ c.onchange=function(){ CK.items.forEach(function(x){ if(x.id===c.dataset.id) x.done=c.checked; }); ckRender(); ckSave(); }; });
+    $('ckList').querySelectorAll('[data-x]').forEach(function(b){ b.onclick=function(){ CK.items=CK.items.filter(function(x){return x.id!==b.dataset.x;}); ckRender(); ckSave(); }; });
+    function add(g){ var inp=$('ckList').querySelector('input[data-g="'+g+'"]'); var t=inp.value.trim(); if(!t) return; CK.items.push({id:'u'+Date.now(),g:g,t:t,done:false}); ckRender(); ckSave(); }
+    $('ckList').querySelectorAll('[data-add]').forEach(function(b){ b.onclick=function(){ add(b.dataset.add); }; });
+    $('ckList').querySelectorAll('.ck-add input').forEach(function(i){ i.onkeydown=function(e){ if(e.key==='Enter') add(i.dataset.g); }; });
+  }
+  function ckLoad(){
+    if(CK) return; CK=ckLocal()||ckDefault(); ckRender();
+    whenDB(function(){ window.WeddingDB.checklist.load().then(function(d){ if(d&&d.items){ CK={items:d.items}; try{localStorage.setItem('tn_ck',JSON.stringify(CK));}catch(e){} ckRender(); $('ckSync').textContent='Đã đồng bộ.'; } }).catch(function(){ $('ckSync').textContent='Chỉ lưu được trên máy này (chưa kết nối được máy chủ).'; }); });
+  }
+  window.addEventListener('qk-tab', function(e){ if(e.detail==='ck') ckLoad(); if(e.detail==='gf'||e.detail==='ty') fillNames(); });
+})();
+
+</script>
+</body></html>
